@@ -1,1 +1,1 @@
-#myTranslator
+#mySpeaker

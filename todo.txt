@@ -6,4 +6,13 @@ Hand Interface
 
 3. Test OpenCV and camera
 3.1 Test (DONE)
-3.2 Modularity/Routine???
+3.2 Modularity/Routine??? (DONE)
+
+4. Test MediaPipe Hand landmark detection pipeline
+
+5. Preprocess (Normalize before recognition and other things...)
+
+6. Create a simple MLP (with PyTorch ngl) to classify some hand gestures
+
+7. Train the NN model
+

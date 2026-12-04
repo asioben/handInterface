@@ -1,19 +1,17 @@
 import cv2
 
+class Camera():
+    def __init__(self):
+        self.capture = cv2.VideoCapture(0)
 
- 
-capture = cv2.VideoCapture(0)
+    def get_frame(self):
+        ret, frame = self.capture.read()
+        if ret:
+            return frame
+        else:
+            return None
+    
+    def destroy(self):
+        self.capture.release()
+        cv2.destroyAllWindows()
 
-while True:
-    ret, frame = capture.read()
-
-    if not ret:
-        break
-
-    cv2.imshow("Hand Interface", frame)
-
-    if cv2.waitKey(1) == ord('q'):
-        break
-
-capture.release()
-cv2.destroyAllWindows()

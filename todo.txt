@@ -1,1 +1,9 @@
 Hand Interface
+
+1. First do some research
+
+2. Install the required librairies
+
+3. Test OpenCV and camera
+3.1 Test (DONE)
+3.2 Modularity/Routine???

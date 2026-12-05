@@ -9,6 +9,9 @@ Hand Interface
 3.2 Modularity/Routine??? (DONE)
 
 4. Test MediaPipe Hand landmark detection pipeline
+4.1 Tested
+4.2 Make it more modular
+4.3 Draw on hands
 
 5. Preprocess (Normalize before recognition and other things...)
 

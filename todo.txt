@@ -11,7 +11,11 @@ Hand Interface
 4. Test MediaPipe Hand landmark detection pipeline
 4.1 Tested
 4.2 Make it more modular
-4.3 Draw on hands
+4.3 Draw lines
+---
+4.3.1 Test with MediaPipe
+4.3.2 Maybe test with cv2???
+---
 
 5. Preprocess (Normalize before recognition and other things...)
 

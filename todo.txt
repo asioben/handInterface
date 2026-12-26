@@ -15,9 +15,16 @@ Hand Interface
 ---
 4.3.1 Test with MediaPipe
 4.3.2 Maybe test with cv2???
+4.3.3 Test video mode and made it modular
 ---
 
 5. Preprocess (Normalize before recognition and other things...)
+Follow these steps:
+
+5.1 Transform the landmark result list to a np array or else? (Must have shape (21,3))
+5.2 Translate everything and use the wrist (landmark[0]) as the origin (it's for the MLP recognition)
+5.3 Normalize the result data (according to a reference distance to represent scale)
+5.4 Flatten for the MLP
 
 6. Create a simple MLP (with PyTorch ngl) to classify some hand gestures
 

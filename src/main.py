@@ -5,10 +5,6 @@ from hand_landmark import HandLandmark
 import mediapipe as mp
 import time 
 
-##CONSTANTE
-SCREEN_WIDTH = 1920
-SCREEN_HEIGHT = 1080
-
 def main():
     """
     pyautogui.moveTo(1000, 500, duration=1)
@@ -21,7 +17,11 @@ def main():
         while True:
             frame = camera_object.get_frame()
             hand_landmark_object.get_result(landmarker, frame)
-            hand_landmark_object.draw_lines((255, 255, 255), 5, 0)
+            # for the info variables, we have color, thickness and type
+            #for the point one we have radius
+            lineInfo = (255, 255, 255), 5, 0
+            pointInfo = (0, 255, 0), 5, 5, 0
+            hand_landmark_object.draw_lines(lineInfo, pointInfo)
             cv2.imshow("Hand Interface", frame)
 
             if cv2.waitKey(1) == ord('q'):

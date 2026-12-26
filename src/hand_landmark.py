@@ -2,6 +2,18 @@ import mediapipe as mp
 import cv2
 import time
 
+##CONSTANTE
+SCREEN_WIDTH = 1920
+SCREEN_HEIGHT = 1080
+CONNECTIONS = [
+    (0, 1), (1, 2), (2, 3), (3, 4),       # Thumb
+    (0, 5), (5, 6), (6, 7), (7, 8),       # Index
+    (5, 9), (9, 10), (10, 11), (11, 12),   # Middle
+    (9, 13), (13, 14), (14, 15), (15, 16), # Ring
+    (13, 17), (17, 18), (18, 19), (19, 20), # Pinky
+    (0, 17)
+]
+
 class HandLandmark():
     def __init__(self):
         self.BaseOptions = mp.tasks.BaseOptions
@@ -15,6 +27,7 @@ class HandLandmark():
             num_hands=1,
         )
 
+    #prepare the frame for the hand landmark model
     def get_result(self, landmarker, frame):
           self.frame = frame
           rgb = cv2.cvtColor(frame, cv2.COLOR_BGR2RGB)
@@ -22,14 +35,18 @@ class HandLandmark():
           timestamp_ms = time.monotonic_ns() // 1000000
           self.result = landmarker.detect_for_video(mp_image, timestamp_ms)
 
-    def draw_lines(self, color, thickness, lineType):
+    #draw lines 
+    def draw_lines(self, lineInfo, pointInfo):
           if self.result.hand_landmarks:
+                  points = []
                   for hand in self.result.hand_landmarks:
-                        line = []
                         for i in range(len(hand)):
-                              if i % 2 == 0 and i > 0:
-                                    print(line)
-                                    self.frame = cv2.line(self.frame, line[0], line[1], color=color, thickness=thickness, lineType=lineType)
-                                    line = []
-                              line.append((int(hand[i].x * 1920), int(hand[i].y * 1080)))
-                              print(hand[i].x, hand[i].y)
+                              x = int(hand[i].x * SCREEN_WIDTH)
+                              y = int(hand[i].y * SCREEN_HEIGHT)
+                              points.append((x, y))
+                        for i, connection in enumerate(CONNECTIONS):
+                              pos1, pos2 = connection
+                              color_line, thickness_line, lineType = lineInfo
+                              color_point, radius ,thickness_point, pointType = pointInfo
+                              self.frame = cv2.line(self.frame, points[pos1], points[pos2], color=color_line, thickness=thickness_line, lineType=lineType)
+                              self.frame = cv2.circle(self.frame, points[i], radius, color=color_point, thickness=thickness_point, lineType=pointType)

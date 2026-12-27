@@ -16,12 +16,13 @@ def main():
     with hand_landmark_object.HandLandmarker.create_from_options(hand_landmark_object.options) as landmarker:
         while True:
             frame = camera_object.get_frame()
-            hand_landmark_object.get_result(landmarker, frame)
+            hand_landmark_object.get_results(landmarker, frame)
             # for the info variables, we have color, thickness and type
             #for the point one we have radius
             lineInfo = (255, 255, 255), 5, 0
             pointInfo = (0, 255, 0), 5, 5, 0
             hand_landmark_object.draw_lines(lineInfo, pointInfo)
+            print(hand_landmark_object.process_results())
             cv2.imshow("Hand Interface", frame)
 
             if cv2.waitKey(1) == ord('q'):

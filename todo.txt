@@ -27,6 +27,13 @@ Follow these steps:
 5.4 Flatten for the MLP
 
 6. Create a simple MLP (with PyTorch ngl) to classify some hand gestures
+6.1 get data for MLP training
+---
+6.1.1 Get training data
+6.1.2 Get Validation/Test Data
+6.1.3 train the model (either pytorch or my own impl)
+6.1.4 test the model
+---
 
 7. Train the NN model
 

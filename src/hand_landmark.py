@@ -1,6 +1,7 @@
 import mediapipe as mp
 import cv2
 import time
+import numpy as np
 
 ##CONSTANTE
 SCREEN_WIDTH = 1920
@@ -28,25 +29,49 @@ class HandLandmark():
         )
 
     #prepare the frame for the hand landmark model
-    def get_result(self, landmarker, frame):
+    def get_results(self, landmarker, frame):
           self.frame = frame
           rgb = cv2.cvtColor(frame, cv2.COLOR_BGR2RGB)
           mp_image = mp.Image(image_format=mp.ImageFormat.SRGB, data=rgb)
           timestamp_ms = time.monotonic_ns() // 1000000
           self.result = landmarker.detect_for_video(mp_image, timestamp_ms)
+          self.landmarks = []
+          if self.result.hand_landmarks:
+                  for hand in self.result.hand_landmarks:
+                        for i in range(len(hand)):
+                              self.landmarks.append((hand[i].x, hand[i].y, hand[i].z))
 
     #draw lines 
     def draw_lines(self, lineInfo, pointInfo):
-          if self.result.hand_landmarks:
-                  points = []
-                  for hand in self.result.hand_landmarks:
-                        for i in range(len(hand)):
-                              x = int(hand[i].x * SCREEN_WIDTH)
-                              y = int(hand[i].y * SCREEN_HEIGHT)
-                              points.append((x, y))
-                        for i, connection in enumerate(CONNECTIONS):
-                              pos1, pos2 = connection
-                              color_line, thickness_line, lineType = lineInfo
-                              color_point, radius ,thickness_point, pointType = pointInfo
-                              self.frame = cv2.line(self.frame, points[pos1], points[pos2], color=color_line, thickness=thickness_line, lineType=lineType)
-                              self.frame = cv2.circle(self.frame, points[i], radius, color=color_point, thickness=thickness_point, lineType=pointType)
+            if len(self.landmarks) == 0:
+                  return None
+            
+            landmarks = []
+            for landmark in self.landmarks:
+                  x = int(landmark[0] * SCREEN_WIDTH)
+                  y = int(landmark[1] * SCREEN_HEIGHT)
+                  landmarks.append((x, y))
+
+            for i, connection in enumerate(CONNECTIONS):
+                pos1, pos2 = connection
+                color_line, thickness_line, lineType = lineInfo
+                color_point, radius ,thickness_point, pointType = pointInfo
+                self.frame = cv2.line(self.frame, landmarks[pos1], landmarks[pos2], color=color_line, thickness=thickness_line, lineType=lineType)
+                self.frame = cv2.circle(self.frame, landmarks[i], radius, color=color_point, thickness=thickness_point, lineType=pointType)
+
+    def process_results(self):
+          if len(self.landmarks) == 0:
+                  return None
+          
+          #step 1
+          landmarks = np.array(self.landmarks) 
+          print(landmarks)
+          #step 2
+          landmarks -= landmarks[0]
+          #step 3
+          scale = np.linalg.norm(landmarks[9])
+          if scale > 0:
+                landmarks /= scale
+          #step 4
+          landmarks = landmarks.flatten()
+          return landmarks.shape

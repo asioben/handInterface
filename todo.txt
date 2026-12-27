@@ -31,9 +31,18 @@ Follow these steps:
 ---
 6.1.1 Get training data
 6.1.2 Get Validation/Test Data
-6.1.3 train the model (either pytorch or my own impl)
-6.1.4 test the model
+---
+6.2 train the model (either pytorch or my own impl)
+---
+6.2.1 train model with 2D data
+6.2.2 train model with 3D data
+---
+6.3 test the model
+---
+6.2.1 test model with 2D data
+6.2.2 test model with 3D data
+6.2.3 compare the two models
 ---
 
-7. Train the NN model
+7. Connect pyautogui
 

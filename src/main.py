@@ -22,7 +22,8 @@ def main():
             lineInfo = (255, 255, 255), 5, 0
             pointInfo = (0, 255, 0), 5, 5, 0
             hand_landmark_object.draw_lines(lineInfo, pointInfo)
-            print(hand_landmark_object.process_results())
+            #print(hand_landmark_object.process_results())
+            print(hand_landmark_object.create_data("test_0.npy", "test_1.npy"))
             cv2.imshow("Hand Interface", frame)
 
             if cv2.waitKey(1) == ord('q'):

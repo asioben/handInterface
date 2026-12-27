@@ -28,6 +28,10 @@ class HandLandmark():
             num_hands=1,
         )
 
+        self.X_0 = []
+        self.X_1 = []
+        self.Y = []
+
     #prepare the frame for the hand landmark model
     def get_results(self, landmarker, frame):
           self.frame = frame
@@ -59,13 +63,23 @@ class HandLandmark():
                 self.frame = cv2.line(self.frame, landmarks[pos1], landmarks[pos2], color=color_line, thickness=thickness_line, lineType=lineType)
                 self.frame = cv2.circle(self.frame, landmarks[i], radius, color=color_point, thickness=thickness_point, lineType=pointType)
 
-    def process_results(self):
+    #transform the raw results to digest data a mlp can use
+    #for the mode parameter, we have two value possible:
+    # 0 for 3D mode (default mode)
+    # 1 for 2D mode
+    #depending on the mode it can create 3D or 2D data
+    def process_results(self, mode):
           if len(self.landmarks) == 0:
                   return None
-          
           #step 1
-          landmarks = np.array(self.landmarks) 
-          print(landmarks)
+          if mode == 0:
+                landmarks = np.array(self.landmarks) 
+
+          elif mode == 1:
+                landmarks = np.array(
+                    [[lm[0], lm[1]] for lm in self.landmarks],
+                    dtype=np.float32
+                )
           #step 2
           landmarks -= landmarks[0]
           #step 3
@@ -74,4 +88,27 @@ class HandLandmark():
                 landmarks /= scale
           #step 4
           landmarks = landmarks.flatten()
-          return landmarks.shape
+
+          return landmarks
+
+    def create_data(self, file_name_0, file_name_1):
+          if cv2.waitKey(1) == ord("a"):
+                self.X_0.append(self.process_results(0))
+                self.X_1.append(self.process_results(1))
+                print("hahahahahahahahahahahhahahah")
+          elif cv2.waitKey(1) == ord("z") and len(self.X_1) != 0:
+                with open(file_name_0, "wb") as file:
+                      np.save(file, np.array(self.X_0))
+                with open(file_name_1, "wb") as file:
+                      np.save(file, np.array(self.X_1)) 
+                print(np.array(self.X_0), np.array(self.X_1))
+                self.X_0 = []
+                self.X_1 = []
+          #for testing purposes
+          elif cv2.waitKey(1) == ord("w"):
+                with open(file_name_0, "rb") as file:
+                      x0 = np.load(file)
+                with open(file_name_1, "rb") as file:
+                      x1 = np.load(file) 
+                print(x0, x1)
+          #return self.X_0, self.X_1

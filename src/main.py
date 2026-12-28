@@ -36,16 +36,10 @@ def main():
             result_3D = hand_landmark_object.process_results(0)
             result_2D = hand_landmark_object.process_results(1)
             x_0, x_1 = data_object.create_data("train_1_0.npy", "train_1_1.npy", result_3D, result_2D)
-            #print(hand_landmark_object.process_results())
-            #hand_landmark_object.create_data("train_1_0.npy", "train_1_1.npy")
-            #print(np.shape(x_0))
             
             
-            if np.shape(x_0) != (0,) and first_time == True:
-                #print(data.rotation_augmentation(x_0, 15, 0))
+            if np.shape(x_0) != (0,) and first_time == True and data_object.file_empty == False:
                 first_time = False
-                #print(x_0)
-                #print(data.tranform_3D_2D(x_0))
                 print(data_object.augmentation(15, 0.1, 0.9, 1.1, 0.003))
             
             

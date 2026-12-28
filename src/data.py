@@ -51,6 +51,8 @@ class Data():
         self.X_0 = []
         self.X_1 = []
         self.Y = []
+        self.first_time = True
+        self.file_empty = True
     
     def create_data(self, file_name_0, file_name_1, result_3D, result_2D):
           self.frame_counter += 1
@@ -58,14 +60,16 @@ class Data():
                 self.X_0.append(result_3D)
                 self.X_1.append(result_2D)
                 print(self.frame_counter)
-          elif cv2.waitKey(1) == ord("z") and len(self.X_1) != 0:
+          elif cv2.waitKey(1) == ord("z") and self.first_time:
                 with open(file_name_0, "wb") as file:
                       np.save(file, np.array(self.X_0))
                 with open(file_name_1, "wb") as file:
                       np.save(file, np.array(self.X_1)) 
-                print(np.array(self.X_0), np.array(self.X_1))
+                print(np.shape(self.X_0), np.shape(self.X_1))
                 self.X_0 = []
                 self.X_1 = []
+                self.first_time = False
+                self.file_empty = False
           #for testing purposes
           elif cv2.waitKey(1) == ord("w"):
                 with open(file_name_0, "rb") as file:
@@ -98,4 +102,4 @@ class Data():
           self.X_0 = np.concatenate(augmented_samples, axis=0)
           self.X_1 = tranform_3D_2D(self.X_0)
 
-          return self.X_0.shape, self.X_1.shape, self.X_0, self.X_1
+          print(np.shape(self.X_0), np.shape(self.X_1))

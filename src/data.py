@@ -77,23 +77,25 @@ class Data():
 
     
     def augmentation(self, angle, translation, min_scale, max_scale, sigma):
-          augmented_data = self.X_0
-          if np.random.rand() > 0.5:
-                 augmented_data = rotation_augmentation(self.X_0, angle)
+          data = self.X_0.copy()
+          augmented_samples = []
+          for i in range(500 // 25):
+            augmented_data = data
+            if np.random.rand() > 0.5:
+                 augmented_data = rotation_augmentation(augmented_data, angle)
                 
-          if np.random.rand() > 0.5:
+            if np.random.rand() > 0.5:
                  augmented_data = translation_augmentation(augmented_data, translation)
 
-          if np.random.rand() > 0.5:
+            if np.random.rand() > 0.5:
                  augmented_data = scaling_augmentation(augmented_data, min_scale, max_scale)
                 
-          if np.random.rand() > 0.5:
+            if np.random.rand() > 0.5:
                  augmented_data = noise_augmentation(augmented_data, sigma)
 
-          shape = augmented_data.shape
-          self.X_0 = np.append(self.X_0, augmented_data)
-          self.X_0 = self.X_0.reshape((shape[0] * 2, 63))
-          print(self.X_0.shape)
+            augmented_samples.append(augmented_data)
+
+          self.X_0 = np.concatenate(augmented_samples, axis=0)
           self.X_1 = tranform_3D_2D(self.X_0)
 
           return self.X_0.shape, self.X_1.shape, self.X_0, self.X_1

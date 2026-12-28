@@ -37,6 +37,7 @@ def noise_augmentation(data, sigma):
 
           return data + noise
 
+#useful? maybe
 def tranform_3D_2D(data):
        shape = data.shape
        data = np.reshape(data, (shape[0], 21, 3 ))
@@ -48,39 +49,48 @@ def tranform_3D_2D(data):
 class Data():
     def __init__(self):
         self.frame_counter = 0
+        """
         self.X_0 = []
         self.X_1 = []
+        """
+        self.X = []
         self.Y = []
         self.first_time = True
         self.file_modified = True
     
-    def load_data(self, file_name_0, file_name_1):
-          with open(file_name_0, "rb") as file:
-                      self.X_0 = np.load(file)
-
+    def load_data(self, filepath):
+          with open(filepath, "rb") as file:
+                      self.X = np.load(file)
+          """
           with open(file_name_1, "rb") as file:
                       self.X_1 = np.load(file) 
+          """
+          #print(self.frame_counter, self.X_0.shape, self.X_1.shape)
+          return self.X
 
-          print(self.frame_counter, self.X_0.shape, self.X_1.shape)
-          return self.X_0, self.X_1
-
-    def create_data(self, file_name_0, file_name_1, result_3D, result_2D):
+    def create_data(self, filepath, result_3D):
           if cv2.waitKey(1) == ord("a"):
                 self.frame_counter += 1
-                self.X_0.append(result_3D)
-                self.X_1.append(result_2D)
+                self.X.append(result_3D)
+                #self.X_1.append(result_2D)
                 print(self.frame_counter)
 
           elif cv2.waitKey(1) == ord("z") and self.first_time:
-                with open(file_name_0, "wb") as file:
-                      np.save(file, np.array(self.X_0))
-
-                with open(file_name_1, "wb") as file:
-                      np.save(file, np.array(self.X_1)) 
+                with open(filepath, "wb") as file:
+                      np.save(file, np.array(self.X))
+                
+                """
+                  with open(file_name_1, "wb") as file:
+                      np.save(file, np.array(self.X_1))
+                """
+               
 
                 print(np.shape(self.X_0), np.shape(self.X_1))
+                """
                 self.X_0 = []
                 self.X_1 = []
+                """
+                self.X = []
                 self.first_time = False
                 self.file_modified = True
 
@@ -106,7 +116,9 @@ class Data():
 
             augmented_samples.append(augmented_data)
 
-          self.X_0 = np.concatenate(augmented_samples, axis=0)
-          self.X_1 = tranform_3D_2D(self.X_0)
+          self.X = np.concatenate(augmented_samples, axis=0)
+          #no need for that
+          #self.X_1 = tranform_3D_2D(self.X_0)
 
-          print(np.shape(self.X_0), np.shape(self.X_1))
+          #print(np.shape(self.X_0), np.shape(self.X_1))
+          print(np.shape(self.X))

@@ -79,11 +79,14 @@ class HandLandmark():
           if mode == 0:
                 landmarks = np.array(self.landmarks) 
 
+          #no need for that anymore
+          """
           elif mode == 1:
                 landmarks = np.array(
                     [[lm[0], lm[1]] for lm in self.landmarks],
                     dtype=np.float32
                 )
+          """
           #step 2
           landmarks -= landmarks[0]
           #step 3

@@ -9,7 +9,7 @@ class Classifier():
         self.X = X
         self.Y = Y
     
-    def get_mlp(self, model, learning_rate, batch_size, epoch, size, name):
+    def get_mlp(self, model, learning_rate=0.01, batch_size=50, epoch=10, size=(63, 64, 2), name="3D"):
         if self.trained:
             self.mlp = model
         else:

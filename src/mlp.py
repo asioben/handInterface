@@ -7,7 +7,7 @@ import numpy as np
 import json 
 
 class NeuralNetwork:
-    def __init__(self, sizes, name):
+    def __init__(self, sizes, name="NN"):
         self.sizes = sizes
         #self.layer = len(self.sizes)
         self.biases = [np.zeros((y,1)) for y in sizes[1:]]

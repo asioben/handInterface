@@ -32,18 +32,19 @@ class HandLandmark():
         self.X_0 = []
         self.X_1 = []
         self.Y = []
-        #self.frame_counter = 0
         # """
 
     #prepare the frame for the hand landmark model
     def get_results(self, landmarker, frame):
           self.frame = frame
+          self.hand = False
           rgb = cv2.cvtColor(frame, cv2.COLOR_BGR2RGB)
           mp_image = mp.Image(image_format=mp.ImageFormat.SRGB, data=rgb)
           timestamp_ms = time.monotonic_ns() // 1000000
           self.result = landmarker.detect_for_video(mp_image, timestamp_ms)
           self.landmarks = []
           if self.result.hand_landmarks:
+                  self.hand = True
                   for hand in self.result.hand_landmarks:
                         for i in range(len(hand)):
                               self.landmarks.append((hand[i].x, hand[i].y, hand[i].z))

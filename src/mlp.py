@@ -7,12 +7,13 @@ import numpy as np
 import json 
 
 class NeuralNetwork:
-    def __init__(self, sizes):
+    def __init__(self, sizes, name):
         self.sizes = sizes
         #self.layer = len(self.sizes)
         self.biases = [np.zeros((y,1)) for y in sizes[1:]]
         self.weights = [np.random.randn(y,x) * np.sqrt(2/x) for x,y in zip(sizes[:-1], sizes[1:])]
         #self.trained = False
+        self.name = name
     
     #this function is the activation of a function, when it "fires"
     #btw a stands for activation, w for weight and b for bias  
@@ -21,10 +22,12 @@ class NeuralNetwork:
      a = X
      self.a = [a]
      for i in range(len(self.weights)):
+         
          z = np.dot(self.weights[i], a) + self.biases[i]
          self.z.append(z)
          if i == len(self.weights) - 1:
              a = softmax(z) #means we're at the output layer
+             #print(a.shape, i)
          else:
              a = reLU(z) #means we're at the hidden layers
          self.a.append(a)
@@ -62,10 +65,12 @@ class NeuralNetwork:
         self.epoch = epoch
         self.trained = True
         epochs_text = []
+        print(f"Model {self.name} training...")
         for epoch in range(self.epoch):
             permutation = np.random.permutation(len(self.X))
-            self.X = shuffle_dataset(self.X,permutation)
-            self.y = shuffle_dataset(self.y,permutation)
+            self.X = shuffle_dataset(self.X, permutation)
+            self.y = shuffle_dataset(self.y, permutation)
+            #y_true = y
             y_true = transform_labels(self.y, self.sizes[-1])
             number_batches = len(self.X) // self.batch_size
             model_accuracy = []
@@ -78,8 +83,10 @@ class NeuralNetwork:
                 y_batch_true = self.y[key:key+self.batch_size]
                 y_batch_true = np.transpose(y_batch_true)
                 y = self.forward_propagation(X_batch)
+                #print(y.shape)
                 self.back_propagation(y_batch)
-                model_accuracy.append(accuracy(y,y_batch_true))
+                self.update()
+                model_accuracy.append(accuracy(y, y_batch_true))
                 if((j % 100) == 0):
                     network_accuracy = np.mean(model_accuracy) * 100
                     text = "Train step (" + str(j) + "): " + str(network_accuracy) + ("%")
@@ -91,8 +98,10 @@ class NeuralNetwork:
             print("//////////////////////////////////")
         for z in range(len(epochs_text)):
             print(epochs_text[z])
+        print(f"Model {self.name} trained")
     
     def predict(self, X, y):
+        print(f"Model {self.name} predicting...")
         indice = np.random.randint(len(X)) #image to recognize
         img = np.reshape(X[indice], self.sizes[0])
         output = self.forward_propagation(img)
@@ -108,6 +117,8 @@ class NeuralNetwork:
         }
         with open(filepath, "w") as file:
             json.dump(data, file)
+
+        print(f"Model {self.name} upload")
     
     def test(self, X, y, size):
         success = 0
@@ -155,8 +166,9 @@ def accuracy(output,label):
 def transform_labels(labels, class_size):
     true = []
     for label in labels:
+        #print(label)
         array = np.zeros(class_size)
-        array[label] = 1.0
+        array[int(label)] = 1.0
         true.append(array)
     return true
 

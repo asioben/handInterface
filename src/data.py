@@ -52,8 +52,18 @@ class Data():
         self.X_1 = []
         self.Y = []
         self.first_time = True
-        self.file_empty = True
+        self.file_modified = True
     
+    def load_data(self, file_name_0, file_name_1):
+          with open(file_name_0, "rb") as file:
+                      self.X_0 = np.load(file)
+
+          with open(file_name_1, "rb") as file:
+                      self.X_1 = np.load(file) 
+
+          print(self.frame_counter, self.X_0.shape, self.X_1.shape)
+          return self.X_0, self.X_1
+
     def create_data(self, file_name_0, file_name_1, result_3D, result_2D):
           self.frame_counter += 1
           if cv2.waitKey(1) == ord("a"):
@@ -72,17 +82,7 @@ class Data():
                 self.X_0 = []
                 self.X_1 = []
                 self.first_time = False
-                self.file_empty = True
-
-          #for testing purposes
-          elif cv2.waitKey(1) == ord("w"):
-                with open(file_name_0, "rb") as file:
-                      self.X_0 = np.load(file)
-
-                with open(file_name_1, "rb") as file:
-                      self.X_1 = np.load(file) 
-
-                print(self.frame_counter, self.X_0.shape, self.X_1.shape)
+                self.file_modified = True
 
           return self.X_0, self.X_1
 

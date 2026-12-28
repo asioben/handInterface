@@ -1,4 +1,4 @@
-#import pyautogui
+import pyautogui
 from camera import Camera
 import cv2
 from hand_landmark import HandLandmark
@@ -7,6 +7,7 @@ from hand_landmark import HandLandmark
 from data import Data
 import data
 import numpy as np
+from model import Classifier
 
 def main():
     
@@ -23,6 +24,9 @@ def main():
     hand_landmark_object = HandLandmark()
     camera_object = Camera()
     data_object = Data()
+    classifier_3D = Classifier(False)
+    classifier_2D = Classifier(False)
+    y = np.ones((500, ))
     with hand_landmark_object.HandLandmarker.create_from_options(hand_landmark_object.options) as landmarker:
         while True:
             frame = camera_object.get_frame()
@@ -32,8 +36,9 @@ def main():
             lineInfo = (255, 255, 255), 5, 0
             pointInfo = (0, 255, 0), 5, 5, 0
             hand_landmark_object.draw_lines(lineInfo, pointInfo)
-            #result_3D = hand_landmark_object.process_results(0)
-            #result_2D = hand_landmark_object.process_results(1)
+            result_3D = hand_landmark_object.process_results(0)
+            result_2D = hand_landmark_object.process_results(1)
+            #print(result_2D, result_3D)
             """x_0, x_1 = data_object.create_data("train_1_0.npy", "train_1_1.npy", result_3D, result_2D)
             
             
@@ -43,8 +48,25 @@ def main():
                 print(data_object.augmentation(15, 0.1, 0.9, 1.1, 0.003))
             
             """
-            cv2.imshow("Hand Interface", frame)
+            if data_object.file_modified:
+                x_0, x_1 = data_object.load_data("train_1_0.npy", "train_1_1.npy")
+                data_object.file_modified = False
+                data_object.first_time = True
+            
+                classifier_3D.get_data(x_0, y)
+                classifier_2D.get_data(x_1, y)
 
+                classifier_3D.get_mlp(None, 0.01, 50, 10, (63, 64, 2), "3D")
+                classifier_2D.get_mlp(None, 0.01, 50, 10, (42, 64, 2), "2D")
+
+  
+            if hand_landmark_object.hand:
+                classifier_3D.get_prediction(result_3D.reshape((63, 1)))
+                classifier_2D.get_prediction(result_2D.reshape((42, 1)))
+                
+
+            cv2.imshow("Hand Interface", frame)
+            #pyautogui.write("q")
             if cv2.waitKey(1) == ord('q'):
                break
 

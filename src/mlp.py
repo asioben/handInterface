@@ -7,7 +7,7 @@ import numpy as np
 import json 
 
 class NeuralNetwork:
-    def __init__(self,sizes):
+    def __init__(self, sizes):
         self.sizes = sizes
         #self.layer = len(self.sizes)
         self.biases = [np.zeros((y,1)) for y in sizes[1:]]
@@ -16,7 +16,7 @@ class NeuralNetwork:
     
     #this function is the activation of a function, when it "fires"
     #btw a stands for activation, w for weight and b for bias  
-    def forward_propagation(self,X):
+    def forward_propagation(self, X):
      self.z = []
      a = X
      self.a = [a]
@@ -31,7 +31,7 @@ class NeuralNetwork:
      return a
     
     #the function that computes the error and make the network learn
-    def back_propagation(self,y):
+    def back_propagation(self, y):
          #dB reprendents the gradient of the biases and dW the gradients of the weights
          #don't forget dZ, we can say it represents the error
          #and also y are labels
@@ -54,7 +54,7 @@ class NeuralNetwork:
             self.weights[i] -= self.learning_rate * self.dW[i]
             self.biases[i] -= self.learning_rate * self.dB[i]
 
-    def train(self,X,y,learning_rate,batch_size,epoch):
+    def train(self, X, y, learning_rate, batch_size, epoch):
         self.X = X #input
         self.y = y #output
         self.learning_rate = learning_rate
@@ -66,7 +66,7 @@ class NeuralNetwork:
             permutation = np.random.permutation(len(self.X))
             self.X = shuffle_dataset(self.X,permutation)
             self.y = shuffle_dataset(self.y,permutation)
-            y_true = transform_labels(self.y)
+            y_true = transform_labels(self.y, self.sizes[-1])
             number_batches = len(self.X) // self.batch_size
             model_accuracy = []
             for j in range(number_batches):
@@ -92,9 +92,9 @@ class NeuralNetwork:
         for z in range(len(epochs_text)):
             print(epochs_text[z])
     
-    def predict(self, X, y, input_size):
+    def predict(self, X, y):
         indice = np.random.randint(len(X)) #image to recognize
-        img = np.reshape(X[indice], input_size)
+        img = np.reshape(X[indice], self.sizes[0])
         output = self.forward_propagation(img)
         digit = np.argmax(output)
         print("Prediction: " + str(digit))
@@ -109,11 +109,11 @@ class NeuralNetwork:
         with open(filepath, "w") as file:
             json.dump(data, file)
     
-    def test(self, X, y, size, input_size):
+    def test(self, X, y, size):
         success = 0
         for i in range(size):
             x = X[i]
-            x = np.reshape(x, input_size)
+            x = np.reshape(x, self.sizes[0])
             output = np.argmax(self.forward_propagation(x))
             if(output == y[i]):
                 success += 1

@@ -60,23 +60,30 @@ class Data():
                 self.X_0.append(result_3D)
                 self.X_1.append(result_2D)
                 print(self.frame_counter)
+
           elif cv2.waitKey(1) == ord("z") and self.first_time:
                 with open(file_name_0, "wb") as file:
                       np.save(file, np.array(self.X_0))
+
                 with open(file_name_1, "wb") as file:
                       np.save(file, np.array(self.X_1)) 
+
                 print(np.shape(self.X_0), np.shape(self.X_1))
                 self.X_0 = []
                 self.X_1 = []
                 self.first_time = False
-                self.file_empty = False
+                self.file_empty = True
+
           #for testing purposes
           elif cv2.waitKey(1) == ord("w"):
                 with open(file_name_0, "rb") as file:
                       self.X_0 = np.load(file)
+
                 with open(file_name_1, "rb") as file:
                       self.X_1 = np.load(file) 
+
                 print(self.frame_counter, self.X_0.shape, self.X_1.shape)
+
           return self.X_0, self.X_1
 
     

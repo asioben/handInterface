@@ -23,7 +23,6 @@ def main():
     hand_landmark_object = HandLandmark()
     camera_object = Camera()
     data_object = Data()
-    first_time = True
     with hand_landmark_object.HandLandmarker.create_from_options(hand_landmark_object.options) as landmarker:
         while True:
             frame = camera_object.get_frame()
@@ -33,16 +32,17 @@ def main():
             lineInfo = (255, 255, 255), 5, 0
             pointInfo = (0, 255, 0), 5, 5, 0
             hand_landmark_object.draw_lines(lineInfo, pointInfo)
-            result_3D = hand_landmark_object.process_results(0)
-            result_2D = hand_landmark_object.process_results(1)
-            x_0, x_1 = data_object.create_data("train_1_0.npy", "train_1_1.npy", result_3D, result_2D)
+            #result_3D = hand_landmark_object.process_results(0)
+            #result_2D = hand_landmark_object.process_results(1)
+            """x_0, x_1 = data_object.create_data("train_1_0.npy", "train_1_1.npy", result_3D, result_2D)
             
             
-            if np.shape(x_0) != (0,) and first_time == True and data_object.file_empty == False:
-                first_time = False
+            if cv2.waitKey(1) & 0xFF == ord("e") and data_object.file_empty:
+                data_object.first_time = True
+                data_object.file_empty = False
                 print(data_object.augmentation(15, 0.1, 0.9, 1.1, 0.003))
             
-            
+            """
             cv2.imshow("Hand Interface", frame)
 
             if cv2.waitKey(1) == ord('q'):

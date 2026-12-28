@@ -28,9 +28,12 @@ class HandLandmark():
             num_hands=1,
         )
 
+        """
         self.X_0 = []
         self.X_1 = []
         self.Y = []
+        #self.frame_counter = 0
+        # """
 
     #prepare the frame for the hand landmark model
     def get_results(self, landmarker, frame):
@@ -91,24 +94,4 @@ class HandLandmark():
 
           return landmarks
 
-    def create_data(self, file_name_0, file_name_1):
-          if cv2.waitKey(1) == ord("a"):
-                self.X_0.append(self.process_results(0))
-                self.X_1.append(self.process_results(1))
-                print("hahahahahahahahahahahhahahah")
-          elif cv2.waitKey(1) == ord("z") and len(self.X_1) != 0:
-                with open(file_name_0, "wb") as file:
-                      np.save(file, np.array(self.X_0))
-                with open(file_name_1, "wb") as file:
-                      np.save(file, np.array(self.X_1)) 
-                print(np.array(self.X_0), np.array(self.X_1))
-                self.X_0 = []
-                self.X_1 = []
-          #for testing purposes
-          elif cv2.waitKey(1) == ord("w"):
-                with open(file_name_0, "rb") as file:
-                      x0 = np.load(file)
-                with open(file_name_1, "rb") as file:
-                      x1 = np.load(file) 
-                print(x0, x1)
-          #return self.X_0, self.X_1
+    

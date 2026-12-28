@@ -25,6 +25,8 @@ Follow these steps:
 5.2 Translate everything and use the wrist (landmark[0]) as the origin (it's for the MLP recognition)
 5.3 Normalize the result data (according to a reference distance to represent scale)
 5.4 Flatten for the MLP
+5.5 Prepare the training data algorithm
+5.6 Write augmented training data algorithm 
 
 6. Create a simple MLP (with PyTorch ngl) to classify some hand gestures
 6.1 get data for MLP training

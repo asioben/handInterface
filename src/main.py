@@ -5,6 +5,8 @@ from hand_landmark import HandLandmark
 #import mediapipe as mp
 #import time 
 from data import Data
+import data
+import numpy as np
 
 def main():
     
@@ -21,6 +23,7 @@ def main():
     hand_landmark_object = HandLandmark()
     camera_object = Camera()
     data_object = Data()
+    first_time = True
     with hand_landmark_object.HandLandmarker.create_from_options(hand_landmark_object.options) as landmarker:
         while True:
             frame = camera_object.get_frame()
@@ -32,9 +35,20 @@ def main():
             hand_landmark_object.draw_lines(lineInfo, pointInfo)
             result_3D = hand_landmark_object.process_results(0)
             result_2D = hand_landmark_object.process_results(1)
-            data_object.create_data("train_1_0.npy", "train_1_1.npy", result_3D, result_2D)
+            x_0, x_1 = data_object.create_data("train_1_0.npy", "train_1_1.npy", result_3D, result_2D)
             #print(hand_landmark_object.process_results())
             #hand_landmark_object.create_data("train_1_0.npy", "train_1_1.npy")
+            #print(np.shape(x_0))
+            
+            
+            if np.shape(x_0) != (0,) and first_time == True:
+                #print(data.rotation_augmentation(x_0, 15, 0))
+                first_time = False
+                #print(x_0)
+                #print(data.tranform_3D_2D(x_0))
+                print(data_object.augmentation(15, 0.1, 0.9, 1.1, 0.003))
+            
+            
             cv2.imshow("Hand Interface", frame)
 
             if cv2.waitKey(1) == ord('q'):

@@ -1,19 +1,49 @@
 import cv2
 import numpy as np
 
-
-def rotation_augmentation(data, angle):
+def rotation_augmentation(data, max_angle):
           points = data.copy()
-          pass
+          
+          center = points[0, :2].copy() 
+          angle = np.radians(np.random.uniform(-max_angle, max_angle))
+
+          Rotation = np.array([
+                 [np.cos(angle), -np.sin(angle)],
+                 [np.sin(angle), np.cos(angle)]
+          ])
+
+          points[:, :2] = (points[:, :2] - center) @ Rotation.T + center
+
+          return points
     
-def translation_augmentation(self):
-          pass
+def translation_augmentation(data, translation):
+          points = data.copy()
+
+          translation = np.random.uniform(-translation, translation, size=2)
+          points[:, :2] += translation
+
+          return points
     
-def scaling_augmentation(self):
-          pass
+def scaling_augmentation(data, min_scale, max_scale):
+          points = data.copy()
+
+          origin = points[0].copy()
+          scale = np.random.uniform(min_scale, max_scale)
+
+          return ((points - origin) * scale) + origin
     
-def noise_augmentation(self):
-          pass
+def noise_augmentation(data, sigma):
+          noise = np.random.normal(0, sigma, data.shape)
+
+          return data + noise
+
+def tranform_3D_2D(data):
+       shape = data.shape
+       data = np.reshape(data, (shape[0], 21, 3 ))
+       data = data[:, :, :2]
+       data = data.reshape((shape[0], 21 * 2))
+
+       return data
 
 class Data():
     def __init__(self):
@@ -39,12 +69,31 @@ class Data():
           #for testing purposes
           elif cv2.waitKey(1) == ord("w"):
                 with open(file_name_0, "rb") as file:
-                      x0 = np.load(file)
+                      self.X_0 = np.load(file)
                 with open(file_name_1, "rb") as file:
-                      x1 = np.load(file) 
-                print(self.frame_counter, x0.shape, x1.shape)
-          #return self.X_0, self.X_1
+                      self.X_1 = np.load(file) 
+                print(self.frame_counter, self.X_0.shape, self.X_1.shape)
+          return self.X_0, self.X_1
 
     
-    def augmentation(self):
-          pass
+    def augmentation(self, angle, translation, min_scale, max_scale, sigma):
+          augmented_data = self.X_0
+          if np.random.rand() > 0.5:
+                 augmented_data = rotation_augmentation(self.X_0, angle)
+                
+          if np.random.rand() > 0.5:
+                 augmented_data = translation_augmentation(augmented_data, translation)
+
+          if np.random.rand() > 0.5:
+                 augmented_data = scaling_augmentation(augmented_data, min_scale, max_scale)
+                
+          if np.random.rand() > 0.5:
+                 augmented_data = noise_augmentation(augmented_data, sigma)
+
+          shape = augmented_data.shape
+          self.X_0 = np.append(self.X_0, augmented_data)
+          self.X_0 = self.X_0.reshape((shape[0] * 2, 63))
+          print(self.X_0.shape)
+          self.X_1 = tranform_3D_2D(self.X_0)
+
+          return self.X_0.shape, self.X_1.shape, self.X_0, self.X_1

@@ -65,8 +65,8 @@ class Data():
           return self.X_0, self.X_1
 
     def create_data(self, file_name_0, file_name_1, result_3D, result_2D):
-          self.frame_counter += 1
           if cv2.waitKey(1) == ord("a"):
+                self.frame_counter += 1
                 self.X_0.append(result_3D)
                 self.X_1.append(result_2D)
                 print(self.frame_counter)
@@ -84,7 +84,7 @@ class Data():
                 self.first_time = False
                 self.file_modified = True
 
-          return self.X_0, self.X_1
+          #return self.X_0, self.X_1
 
     
     def augmentation(self, angle, translation, min_scale, max_scale, sigma):

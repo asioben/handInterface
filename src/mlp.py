@@ -105,8 +105,8 @@ class NeuralNetwork:
         indice = np.random.randint(len(X)) #image to recognize
         img = np.reshape(X[indice], self.sizes[0])
         output = self.forward_propagation(img)
-        digit = np.argmax(output)
-        print("Prediction: " + str(digit))
+        classe = np.argmax(output)
+        print("Prediction: " + str(classe))
         print("Actual: "+ str(y[indice]))
 
     def upload_network(self, filepath):
@@ -156,8 +156,8 @@ def accuracy(output,label):
     i = 0 
     success = 0
     for y in output:
-        digit = np.argmax(y) #this function helps get the digit by finding the indices which contains the number with the highest probability
-        if digit == label[i]:
+        classe = np.argmax(y) #this function helps get the classe by finding the indices which contains the number with the highest probability
+        if classe == label[i]:
             success += 1
         i += 1
     return success/output.shape[0]

@@ -2,11 +2,14 @@ Hand Interface
 
 1. First do some research
 
+
 2. Install the required librairies
+
 
 3. Test OpenCV and camera
 3.1 Test (DONE)
 3.2 Modularity/Routine??? (DONE)
+
 
 4. Test MediaPipe Hand landmark detection pipeline
 4.1 Tested
@@ -18,6 +21,7 @@ Hand Interface
 4.3.3 Test video mode and made it modular
 ---
 
+
 5. Preprocess (Normalize before recognition and other things...)
 Follow these steps:
 
@@ -28,31 +32,55 @@ Follow these steps:
 5.5 Prepare the training data algorithm
 5.6 Write augmented training data algorithm 
 
+
 6. Create a simple MLP (with PyTorch ngl) to classify some hand gestures
 6.1 get data for MLP training
 ---
 6.1.1 Get training data
+I would just gather data to only rcognize index up to see if it's doable.
+I collect 25 data by hand and use an augmentation algorithm to bring the data size to 500
 ----
-6.1.1.1 train for index up
-6.1.1.2 train for pinch
-6.1.1.3 train for pinch and index up
-6.1.1.4 train for two fingers together
-6.1.1.5 train for two fingers togetehr and thumb
-6.1.1.6 train for two fingers together and thumb pinched
+6.1.1.1 Index up data
+6.1.1.2 Everything but index up data
 ----
 6.1.2 Get Validation/Test Data
+(PARTIALLY DONE)
 ---
 6.2 train the model (either pytorch or my own impl)
+(DONE)
 ---
 6.2.1 train model with 2D data
 6.2.2 train model with 3D data
 ---
 6.3 test the model
+(DONE)
 ---
 6.2.1 test model with 2D data
 6.2.2 test model with 3D data
-6.2.3 compare the two models
+6.2.3 compare the two models(ALREADY DONE)
 ---
+____
+My goal for step 6.2 and 6.3 is to test the feasibility of the training.
+In fact, I did two things.
+I checked how good the model with 2D data is, it proved me I didn't need it
+its accuracy was very bad compared to the 3D model
+The 3D model have very good accuracy, I'll soon share the numbers
+So my conclusion is it's something possible to do and I just need the 3D data for my model
+SO I'd need to restructure some parts of the project
+____
+
+6.4 Create model for the 7 classes (the prior step was for testing)
+6.4.1 Collect all data
+---
+6.4.1.1 train for index up
+6.4.1.2 train for pinch
+6.4.1.3 train for pinch and index up
+6.4.1.4 train for two fingers together
+6.4.1.5 train for two fingers togetehr and thumb
+6.4.1.6 train for two fingers together and thumb pinched
+---
+6.4.2 Train model and download it's weight and bias
+
 
 7. Connect pyautogui
 7.1 Write basic command

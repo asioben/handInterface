@@ -1,4 +1,5 @@
 import mlp
+import numpy as np
 
 class Classifier():
     def __init__(self, trained):
@@ -12,9 +13,11 @@ class Classifier():
         if self.trained:
             self.mlp = model
         else:
+            self.trained = True
             self.mlp = mlp.NeuralNetwork(size, name)
             self.mlp.train(self.X, self.Y, learning_rate, batch_size, epoch)
 
     def get_prediction(self, data):
         output = self.mlp.forward_propagation(data)
-        print(output)
+        class_ = np.argmax(output)
+        print(class_, self.mlp.name)

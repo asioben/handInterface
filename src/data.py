@@ -2,6 +2,8 @@ import cv2
 import numpy as np
 from camera import Camera
 from hand_landmark import HandLandmark
+import os
+import pyautogui
 
 def rotation_augmentation(data, max_angle):
           points = data.copy()
@@ -51,56 +53,45 @@ def tranform_3D_2D(data):
 class Data():
     def __init__(self):
         self.frame_counter = 0
-        """
-        self.X_0 = []
-        self.X_1 = []
-        """
         self.X = []
         self.Y = []
         self.first_time = True
-        self.file_modified = True
+        #self.file_modified = True
     
     def load_data(self, filepath):
           with open(filepath, "rb") as file:
                       self.X = np.load(file)
-          """
-          with open(file_name_1, "rb") as file:
-                      self.X_1 = np.load(file) 
-          """
           #print(self.frame_counter, self.X_0.shape, self.X_1.shape)
           return self.X
+    
+    def upload_data(self, filepath):
+          with open(filepath, "wb") as file:
+                      np.save(file, self.X)
 
-    def create_data(self, filepath, result_3D):
+          self.X = np.array(self.X)
+          print(np.shape(self.X))
+          self.X = []
+
+    def create_data(self, result_3D):
           if cv2.waitKey(1) == ord("a"):
                 self.frame_counter += 1
                 self.X.append(result_3D)
-                #self.X_1.append(result_2D)
                 print(self.frame_counter)
 
+          """
           elif cv2.waitKey(1) == ord("z") and self.first_time:
-                with open(filepath, "wb") as file:
-                      np.save(file, np.array(self.X))
-                
-                """
-                  with open(file_name_1, "wb") as file:
-                      np.save(file, np.array(self.X_1))
-                """
-               
+                self.upload_data(filepath)
 
-                print(np.shape(self.X_0), np.shape(self.X_1))
-                """
-                self.X_0 = []
-                self.X_1 = []
-                """
                 self.X = []
                 self.first_time = False
-                self.file_modified = True
+                #self.file_modified = True
+          """
 
           #return self.X_0, self.X_1
 
     
     def augmentation(self, angle, translation, min_scale, max_scale, sigma, augmentation_scale):
-          data = self.X_0.copy()
+          data = self.X.copy()
           augmented_samples = []
           for i in range(augmentation_scale):
             augmented_data = data
@@ -119,8 +110,6 @@ class Data():
             augmented_samples.append(augmented_data)
 
           self.X = np.concatenate(augmented_samples, axis=0)
-          #no need for that
-          #self.X_1 = tranform_3D_2D(self.X_0)
 
           #print(np.shape(self.X_0), np.shape(self.X_1))
           print(np.shape(self.X))
@@ -147,6 +136,7 @@ def small_menu():
 
 def check_command(input_message, error_message, min_number, max_number):
       command = input(input_message)
+      command = command.strip()
 
       while type(command) == str:
             try:
@@ -162,14 +152,28 @@ def check_command(input_message, error_message, min_number, max_number):
 def main():
     hand_landmark_object = HandLandmark()
     
-    #data_object = Data()
+    data_object = Data()
     #classifier_3D = Classifier(True)
     #classifier_3D.get_mlp(model=mlp.download_network(OG_MODEL), name="3D")
     while True:
       small_menu()
       command = check_command("Your command: ", "Must be an integer between 0 and 11", 0, 11)
+      augmentation_scale = 0
+      training_size = 0
+      testing_size = 0
+      filepath_training = ""
+      data_object.frame_counter = 0
       if command == 0:
             break
+      elif command > 0 and command < 9:
+            filepath_training = f"../data/file_{command}_training.npy"
+            filepath_testing = f"../data/file_{command}_testing.npy"
+            if os.path.exists(filepath_training) == False:
+                  augmentation_scale = 600 // 25
+                  training_size = 25
+                  testing_size = 5
+            else:
+                  data_object.frame_counter = 1001
       camera_object = Camera()
       with hand_landmark_object.HandLandmarker.create_from_options(hand_landmark_object.options) as landmarker:
         while True:
@@ -179,11 +183,30 @@ def main():
               lineInfo = (0, 0, 0), 5, 0
               pointInfo = (0, 255, 255), 5, 5, 0
               hand_landmark_object.draw_lines(lineInfo, pointInfo)
-              #result_3D = hand_landmark_object.process_results(0)
-
-              #data_object.create_data()
+              result_3D = hand_landmark_object.process_results()
+              #print(data_object.frame_counter)
+              if data_object.frame_counter < training_size:
+                    data_object.create_data(result_3D)
+              elif data_object.frame_counter == training_size:
+                    data_object.upload_data(filepath_training)
+                    data_object.frame_counter += 1
+                    #print("Training collection...")
+              elif data_object.frame_counter - training_size < (testing_size + 1):
+                    data_object.create_data(result_3D)
+                    #print("Testing collection...")
+              elif data_object.frame_counter == (training_size + testing_size + 1):
+                    data_object.upload_data(filepath_testing)
+                    data_object.frame_counter += 1
+              elif data_object.frame_counter == (training_size + testing_size + 2) and os.path.exists(filepath_training) and os.path.exists(filepath_testing):
+                    data_object.load_data(filepath_training)
+                    data_object.augmentation(15, 0.1, 0.9, 1.1, 0.003, augmentation_scale)
+                    data_object.upload_data(filepath_training)
+                    data_object.frame_counter += 1000
+                    print("Augmentation...")
 
               cv2.imshow("Data Collection", frame)
+              if(data_object.frame_counter > 1000):
+                    pyautogui.write("q")
               if cv2.waitKey(1) == ord('q'):
                break
 

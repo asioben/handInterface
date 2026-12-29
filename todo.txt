@@ -79,6 +79,8 @@ ____
 6.4.1.5 train for two fingers together and thumb: zoom in
 6.4.1.6 train for fist: general
 6.4.1.7 train for everything else: reduce false positive
+6.4.1.8 train for two fingers up: bye bye (close the program)
+6.4.1.9 create a menu to collect all these data
 ---
 6.4.2 Train model and download it's weight and bias
 ---

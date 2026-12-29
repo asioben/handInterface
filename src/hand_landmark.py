@@ -68,25 +68,12 @@ class HandLandmark():
                 self.frame = cv2.circle(self.frame, landmarks[i], radius, color=color_point, thickness=thickness_point, lineType=pointType)
 
     #transform the raw results to digest data a mlp can use
-    #for the mode parameter, we have two value possible:
-    # 0 for 3D mode (default mode)
-    # 1 for 2D mode
-    #depending on the mode it can create 3D or 2D data
-    def process_results(self, mode):
+    def process_results(self):
           if len(self.landmarks) == 0:
                   return None
           #step 1
-          if mode == 0:
-                landmarks = np.array(self.landmarks) 
-
-          #no need for that anymore
-          """
-          elif mode == 1:
-                landmarks = np.array(
-                    [[lm[0], lm[1]] for lm in self.landmarks],
-                    dtype=np.float32
-                )
-          """
+          
+          landmarks = np.array(self.landmarks) 
           #step 2
           landmarks -= landmarks[0]
           #step 3

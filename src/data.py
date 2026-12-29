@@ -135,22 +135,43 @@ def small_menu():
       print("5: Two fingers together and thumb")
       print("6: Fist")
       print("7: Everything else")
-      print("8: Smash everything together")
-      print("9: Train the model and test it")
+      print("8: Two fingers up")
+      print("9: Smash everything together")
+      print("10: Train the model")
+      print("11: Test the model")
       """
-      I create an 8th class to limit the fact that it tries to guess
+      I create an 9th class to limit the fact that it tries to guess
       something he is not sure of (false positives)
       I would maybe use a confidence treshold
       """
 
+def check_command(input_message, error_message, min_number, max_number):
+      command = input(input_message)
+
+      while type(command) == str:
+            try:
+                  command = int(command)
+                  if command < min_number or command > max_number:
+                        command = ""
+                  else:
+                        return command
+            except ValueError:
+                  print(error_message)
+                  command = input(input_message)
+
 def main():
     hand_landmark_object = HandLandmark()
-    camera_object = Camera()
+    
     #data_object = Data()
     #classifier_3D = Classifier(True)
     #classifier_3D.get_mlp(model=mlp.download_network(OG_MODEL), name="3D")
-
-    with hand_landmark_object.HandLandmarker.create_from_options(hand_landmark_object.options) as landmarker:
+    while True:
+      small_menu()
+      command = check_command("Your command: ", "Must be an integer between 0 and 11", 0, 11)
+      if command == 0:
+            break
+      camera_object = Camera()
+      with hand_landmark_object.HandLandmarker.create_from_options(hand_landmark_object.options) as landmarker:
         while True:
               frame = camera_object.get_frame()
               hand_landmark_object.get_results(landmarker, frame)
@@ -166,7 +187,7 @@ def main():
               if cv2.waitKey(1) == ord('q'):
                break
 
-    camera_object.destroy()
+      camera_object.destroy()
 
 if __name__ == "__main__":
     main()

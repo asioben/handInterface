@@ -6,8 +6,9 @@ class Classifier():
         self.trained = trained
 
     def get_data(self, X, Y):
-        self.X = X
-        self.Y = Y
+        if self.trained == False:
+            self.X = X
+            self.Y = Y
     
     def get_mlp(self, model, learning_rate=0.01, batch_size=50, epoch=10, size=(63, 64, 2), name="3D"):
         if self.trained:

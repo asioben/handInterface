@@ -7,11 +7,11 @@ import numpy as np
 import json 
 
 class NeuralNetwork:
-    def __init__(self, sizes, name="NN"):
+    def __init__(self, sizes, name):
         self.sizes = sizes
         #self.layer = len(self.sizes)
-        self.biases = [np.zeros((y,1)) for y in sizes[1:]]
-        self.weights = [np.random.randn(y,x) * np.sqrt(2/x) for x,y in zip(sizes[:-1], sizes[1:])]
+        self.biases = [np.zeros((y, 1)) for y in sizes[1:]]
+        self.weights = [np.random.randn(y, x) * np.sqrt(2 / x) for x, y in zip(sizes[:-1], sizes[1:])]
         #self.trained = False
         self.name = name
     

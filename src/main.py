@@ -11,8 +11,8 @@ from model import Classifier
 import mlp
 
 #constante
-DATA_3D = "train_test.npy"
-OG_MODEL = "og_3d_model.json"
+DATA_3D = "../data/train_test.npy"
+OG_MODEL = "../model/og_3d_model.json"
 
 def main():
     

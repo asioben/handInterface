@@ -1,5 +1,7 @@
 import cv2
 import numpy as np
+from camera import Camera
+from hand_landmark import HandLandmark
 
 def rotation_augmentation(data, max_angle):
           points = data.copy()
@@ -97,10 +99,10 @@ class Data():
           #return self.X_0, self.X_1
 
     
-    def augmentation(self, angle, translation, min_scale, max_scale, sigma):
+    def augmentation(self, angle, translation, min_scale, max_scale, sigma, augmentation_scale):
           data = self.X_0.copy()
           augmented_samples = []
-          for i in range(500 // 25):
+          for i in range(augmentation_scale):
             augmented_data = data
             if np.random.rand() > 0.5:
                  augmented_data = rotation_augmentation(augmented_data, angle)
@@ -122,3 +124,49 @@ class Data():
 
           #print(np.shape(self.X_0), np.shape(self.X_1))
           print(np.shape(self.X))
+
+def small_menu():
+      print("Small menu for data collection !")
+      print("0: Quit")
+      print("1: Index up ")
+      print("2: Pinch")
+      print("3: Pinch and index up")
+      print("4: Two fingers together")
+      print("5: Two fingers together and thumb")
+      print("6: Fist")
+      print("7: Everything else")
+      print("8: Smash everything together")
+      print("9: Train the model and test it")
+      """
+      I create an 8th class to limit the fact that it tries to guess
+      something he is not sure of (false positives)
+      I would maybe use a confidence treshold
+      """
+
+def main():
+    hand_landmark_object = HandLandmark()
+    camera_object = Camera()
+    #data_object = Data()
+    #classifier_3D = Classifier(True)
+    #classifier_3D.get_mlp(model=mlp.download_network(OG_MODEL), name="3D")
+
+    with hand_landmark_object.HandLandmarker.create_from_options(hand_landmark_object.options) as landmarker:
+        while True:
+              frame = camera_object.get_frame()
+              hand_landmark_object.get_results(landmarker, frame)
+            
+              lineInfo = (0, 0, 0), 5, 0
+              pointInfo = (0, 255, 255), 5, 5, 0
+              hand_landmark_object.draw_lines(lineInfo, pointInfo)
+              #result_3D = hand_landmark_object.process_results(0)
+
+              #data_object.create_data()
+
+              cv2.imshow("Data Collection", frame)
+              if cv2.waitKey(1) == ord('q'):
+               break
+
+    camera_object.destroy()
+
+if __name__ == "__main__":
+    main()

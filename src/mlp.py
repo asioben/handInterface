@@ -129,7 +129,10 @@ class NeuralNetwork:
             if(output == y[i]):
                 success += 1
 
-        print(((success/size) * 100))
+        accuracy = (success/size) * 100
+        #precision = (success / ())
+        return accuracy
+        #print()
 
 
 #some miscellaneous function to compute

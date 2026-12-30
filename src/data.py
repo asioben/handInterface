@@ -4,6 +4,7 @@ from camera import Camera
 from hand_landmark import HandLandmark
 import os
 import pyautogui
+from model import Classifier
 
 def rotation_augmentation(data, max_angle):
           points = data.copy()
@@ -125,9 +126,8 @@ def small_menu():
       print("6: Fist")
       print("7: Everything else")
       print("8: Two fingers up")
-      print("9: Smash everything together")
-      print("10: Train the model")
-      print("11: Test the model")
+      print("9: Train the model")
+      print("10: Test the model")
       """
       I create an 9th class to limit the fact that it tries to guess
       something he is not sure of (false positives)
@@ -149,6 +149,29 @@ def check_command(input_message, error_message, min_number, max_number):
                   print(error_message)
                   command = input(input_message)
 
+def smash_data(filepath, shape, data_object):
+      for i in range(1, 9):
+        filepath = f"../data/file_{i}_training.npy"
+        if os.path.exists(filepath) == False:
+              return [], []
+        if i == 1:
+              x = data_object.load_data(filepath)
+              y = np.ones(shape)
+        else:
+          if i > 1 and i < 8:
+              x = np.append(x, data_object.load_data(filepath))
+              y_to_fill = np.empty(shape)
+              y_to_fill.fill(i)
+              y = np.append(y, y_to_fill)
+          else:
+                y = np.append(y, np.zeros(shape))
+                
+      return x, y
+        
+
+#constantes
+MODEL_FILE = "../model/3D_model.json"
+
 def main():
     hand_landmark_object = HandLandmark()
     
@@ -156,7 +179,10 @@ def main():
     #classifier_3D = Classifier(True)
     #classifier_3D.get_mlp(model=mlp.download_network(OG_MODEL), name="3D")
     while True:
-      loop = True
+      X_training = []
+      Y_training = []
+      X_test = []
+      Y_test = []
       small_menu()
       command = check_command("Your command: ", "Must be an integer between 0 and 11", 0, 11)
       augmentation_scale = 0
@@ -173,47 +199,58 @@ def main():
                 augmentation_scale = 600 // 25
                 training_size = 2
                 testing_size = 5
-            else:
-                  loop = False
-      camera_object = Camera()
-      #print(loop)
-      with hand_landmark_object.HandLandmarker.create_from_options(hand_landmark_object.options) as landmarker:
-        while loop:
-              frame = camera_object.get_frame()
-              hand_landmark_object.get_results(landmarker, frame)
-            
-              lineInfo = (0, 0, 0), 5, 0
-              pointInfo = (0, 255, 255), 5, 5, 0
-              hand_landmark_object.draw_lines(lineInfo, pointInfo)
-              result_3D = hand_landmark_object.process_results()
-              #print(data_object.frame_counter)
-              if command > 0 and command < 9:
-                    if data_object.frame_counter < training_size:
-                        data_object.create_data(result_3D)
-                    elif data_object.frame_counter == training_size:
-                        data_object.upload_data(filepath_training)
-                        data_object.frame_counter += 1
-                        print("Training collection...")
-                    elif data_object.frame_counter - training_size < (testing_size + 1):
-                        data_object.create_data(result_3D)
-                    elif data_object.frame_counter == (training_size + testing_size + 1):
-                        data_object.upload_data(filepath_testing)
-                        data_object.frame_counter += 1
-                        print("Testing collection...")
-                    elif data_object.frame_counter == (training_size + testing_size + 2) and os.path.exists(filepath_training) and os.path.exists(filepath_testing):
-                        data_object.load_data(filepath_training)
-                        data_object.augmentation(15, 0.1, 0.9, 1.1, 0.003, augmentation_scale)
-                        data_object.upload_data(filepath_training)
-                        data_object.frame_counter += 1000
-                        print("Augmentation...")
 
-              cv2.imshow("Data Collection", frame)
-              if(data_object.frame_counter > 1000):
-                    pyautogui.write("q")
-              if cv2.waitKey(1) == ord('q'):
-               loop = False
+                camera_object = Camera()
+                #print(loop)
+                with hand_landmark_object.HandLandmarker.create_from_options(hand_landmark_object.options) as landmarker:
+                     while True:
+                        frame = camera_object.get_frame()
+                        hand_landmark_object.get_results(landmarker, frame)
+        
+                        lineInfo = (0, 0, 0), 5, 0
+                        pointInfo = (0, 255, 255), 5, 5, 0
+                        hand_landmark_object.draw_lines(lineInfo, pointInfo)
+                        result_3D = hand_landmark_object.process_results()
+             
+                        if data_object.frame_counter < training_size:
+                            data_object.create_data(result_3D)
+                        elif data_object.frame_counter == training_size:
+                            data_object.upload_data(filepath_training)
+                            data_object.frame_counter += 1
+                            print("Training collection...")
+                        elif data_object.frame_counter - training_size < (testing_size + 1):
+                            data_object.create_data(result_3D)
+                        elif data_object.frame_counter == (training_size + testing_size + 1):
+                            data_object.upload_data(filepath_testing)
+                            data_object.frame_counter += 1
+                            print("Testing collection...")
+                        elif data_object.frame_counter == (training_size + testing_size + 2) and os.path.exists(filepath_training) and os.path.exists(filepath_testing):
+                            data_object.load_data(filepath_training)
+                            data_object.augmentation(15, 0.1, 0.9, 1.1, 0.003, augmentation_scale)
+                            data_object.upload_data(filepath_training)
+                            data_object.frame_counter += 1000
+                            print("Augmentation...")
 
-      camera_object.destroy()
+                        cv2.imshow("Data Collection", frame)
+                        if(data_object.frame_counter > 1000):
+                            pyautogui.write("q")
+                        if cv2.waitKey(1) == ord('q'):
+                           break
+
+                camera_object.destroy()
+        
+      elif command == 9:
+            X_training, Y_training = smash_data(f"../data/file_{command}_training.npy", (600, ), data_object)
+            if np.shape(X_training) != (0, ):
+                  classifier_3D = Classifier(False)
+                  classifier_3D.get_data(X_training, Y_training)
+                  classifier_3D.get_mlp(None)
+                  classifier_3D.mlp.upload_network(MODEL_FILE)
+
+      elif command == 10:
+            X_test, Y_test = smash_data(f"../data/file_{command}_test.npy", (5, ), data_object)
+            if np.shape(X_test) != (0, ):
+                classifier_3D.mlp.test(X_test, Y_test, len(X_test))
 
 if __name__ == "__main__":
     main()

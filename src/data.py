@@ -71,14 +71,15 @@ class Data():
                       np.save(file, self.X)
 
           self.X = np.array(self.X)
-          print(np.shape(self.X))
+          shape = np.shape(self.X)
           self.X = []
+          return shape
 
     def create_data(self, result_3D):
-          if cv2.waitKey(1) == ord("a"):
-                self.frame_counter += 1
-                self.X.append(result_3D)
-                print(self.frame_counter)
+          
+          self.frame_counter += 1
+          self.X.append(result_3D)
+          #return self.frame_counter
 
           """
           elif cv2.waitKey(1) == ord("z") and self.first_time:
@@ -114,7 +115,7 @@ class Data():
           self.X = np.concatenate(augmented_samples, axis=0)
 
           #print(np.shape(self.X_0), np.shape(self.X_1))
-          print(np.shape(self.X))
+          return np.shape(self.X)
 
 def small_menu():
       print("Small menu for data collection !")
@@ -187,7 +188,7 @@ def main():
       Y_test = []
       small_menu()
       command = check_command("Your command: ", "Must be an integer between 0 and 11", 0, 11)
-      augmentation_scale = 0
+      #augmentation_scale = 0
       training_size = 0
       testing_size = 0
       filepath_training = ""
@@ -199,7 +200,7 @@ def main():
             filepath_testing = f"../data/file_{command}_testing.npy"
             if os.path.exists(filepath_training) == False:
                 #augmentation_scale = 600 // 25
-                training_size = 2
+                training_size = 25
                 testing_size = 5
 
                 camera_object = Camera()
@@ -215,28 +216,39 @@ def main():
                         result_3D = hand_landmark_object.process_results()
              
                         if data_object.frame_counter < training_size:
-                            data_object.create_data(result_3D)
+                            if cv2.waitKey(1) == ord("a"):
+                                data_object.create_data(result_3D)
+                                print("Training:", data_object.frame_counter)
+
                         elif data_object.frame_counter == training_size:
-                            data_object.upload_data(filepath_training)
+                            print("Uploaded:", data_object.upload_data(filepath_training))
                             data_object.frame_counter += 1
-                            print("Training collection...")
+                            print("Uploading:", data_object.frame_counter)
+                            #print("Training collection...")
+
                         elif data_object.frame_counter - training_size < (testing_size + 1):
-                            data_object.create_data(result_3D)
+                            if cv2.waitKey(1) == ord("a"):
+                                data_object.create_data(result_3D)
+                                print("Testing:", data_object.frame_counter)
+
                         elif data_object.frame_counter == (training_size + testing_size + 1):
-                            data_object.upload_data(filepath_testing)
+                            print("Uploaded:", data_object.upload_data(filepath_testing))
                             data_object.frame_counter += 1
-                            print("Testing collection...")
+                            print("Uploading:", data_object.frame_counter)
+                            #print("Testing collection...")
+
                         elif data_object.frame_counter == (training_size + testing_size + 2) and os.path.exists(filepath_training) and os.path.exists(filepath_testing):
                             #augment training data
                             data_object.load_data(filepath_training)
-                            data_object.augmentation(15, 0.1, 0.9, 1.1, 0.003, (600 // 25))
-                            data_object.upload_data(filepath_training)
+                            print("Augmented: ", data_object.augmentation(15, 0.1, 0.9, 1.1, 0.003, (600 // 25)))
+                            print("Uploaded:", data_object.upload_data(filepath_training))
+
                             #augment testing data
-                            data_object.load_data(filepath_training)
-                            data_object.augmentation(16, 0.15, 0.85, 1.05, 0.0025, (25 // 5))
-                            data_object.upload_data(filepath_training)
+                            data_object.load_data(filepath_testing)
+                            print("Augmented: ", data_object.augmentation(16, 0.15, 0.85, 1.05, 0.0025, (25 // 5)))
+                            print("Uploaded:", data_object.upload_data(filepath_testing))
                             data_object.frame_counter += 1000
-                            print("Augmentation...")
+                            #print("Augmentation...")
 
                         cv2.imshow("Data Collection", frame)
                         if(data_object.frame_counter > 1000):
@@ -245,6 +257,9 @@ def main():
                            break
 
                 camera_object.destroy()
+
+            else:
+                print("Already done !")
         
       elif command == 9:
             X_training, Y_training = smash_data(f"../data/file_{command}_training.npy", (600, ), data_object)

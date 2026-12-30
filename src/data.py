@@ -156,6 +156,7 @@ def main():
     #classifier_3D = Classifier(True)
     #classifier_3D.get_mlp(model=mlp.download_network(OG_MODEL), name="3D")
     while True:
+      loop = True
       small_menu()
       command = check_command("Your command: ", "Must be an integer between 0 and 11", 0, 11)
       augmentation_scale = 0
@@ -165,18 +166,19 @@ def main():
       data_object.frame_counter = 0
       if command == 0:
             break
-      elif command > 0 and command < 9:
+      if command > 0 and command < 9:
             filepath_training = f"../data/file_{command}_training.npy"
             filepath_testing = f"../data/file_{command}_testing.npy"
             if os.path.exists(filepath_training) == False:
-                  augmentation_scale = 600 // 25
-                  training_size = 25
-                  testing_size = 5
+                augmentation_scale = 600 // 25
+                training_size = 2
+                testing_size = 5
             else:
-                  data_object.frame_counter = 1001
+                  loop = False
       camera_object = Camera()
+      #print(loop)
       with hand_landmark_object.HandLandmarker.create_from_options(hand_landmark_object.options) as landmarker:
-        while True:
+        while loop:
               frame = camera_object.get_frame()
               hand_landmark_object.get_results(landmarker, frame)
             
@@ -185,30 +187,31 @@ def main():
               hand_landmark_object.draw_lines(lineInfo, pointInfo)
               result_3D = hand_landmark_object.process_results()
               #print(data_object.frame_counter)
-              if data_object.frame_counter < training_size:
-                    data_object.create_data(result_3D)
-              elif data_object.frame_counter == training_size:
-                    data_object.upload_data(filepath_training)
-                    data_object.frame_counter += 1
-                    #print("Training collection...")
-              elif data_object.frame_counter - training_size < (testing_size + 1):
-                    data_object.create_data(result_3D)
-                    #print("Testing collection...")
-              elif data_object.frame_counter == (training_size + testing_size + 1):
-                    data_object.upload_data(filepath_testing)
-                    data_object.frame_counter += 1
-              elif data_object.frame_counter == (training_size + testing_size + 2) and os.path.exists(filepath_training) and os.path.exists(filepath_testing):
-                    data_object.load_data(filepath_training)
-                    data_object.augmentation(15, 0.1, 0.9, 1.1, 0.003, augmentation_scale)
-                    data_object.upload_data(filepath_training)
-                    data_object.frame_counter += 1000
-                    print("Augmentation...")
+              if command > 0 and command < 9:
+                    if data_object.frame_counter < training_size:
+                        data_object.create_data(result_3D)
+                    elif data_object.frame_counter == training_size:
+                        data_object.upload_data(filepath_training)
+                        data_object.frame_counter += 1
+                        print("Training collection...")
+                    elif data_object.frame_counter - training_size < (testing_size + 1):
+                        data_object.create_data(result_3D)
+                    elif data_object.frame_counter == (training_size + testing_size + 1):
+                        data_object.upload_data(filepath_testing)
+                        data_object.frame_counter += 1
+                        print("Testing collection...")
+                    elif data_object.frame_counter == (training_size + testing_size + 2) and os.path.exists(filepath_training) and os.path.exists(filepath_testing):
+                        data_object.load_data(filepath_training)
+                        data_object.augmentation(15, 0.1, 0.9, 1.1, 0.003, augmentation_scale)
+                        data_object.upload_data(filepath_training)
+                        data_object.frame_counter += 1000
+                        print("Augmentation...")
 
               cv2.imshow("Data Collection", frame)
               if(data_object.frame_counter > 1000):
                     pyautogui.write("q")
               if cv2.waitKey(1) == ord('q'):
-               break
+               loop = False
 
       camera_object.destroy()
 

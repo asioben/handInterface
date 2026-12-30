@@ -6,6 +6,7 @@ import os
 import pyautogui
 from model import Classifier
 import json
+import mlp
 
 def rotation_augmentation(data, max_angle):
           points = data.copy()
@@ -82,7 +83,8 @@ class Data():
           #return self.frame_counter
 
           """
-          elif cv2.waitKey(1) == ord("z") and self.first_time:
+          elif cv2.waitKey(1
+          ) == ord("z") and self.first_time:
                 self.upload_data(filepath)
 
                 self.X = []
@@ -151,22 +153,25 @@ def check_command(input_message, error_message, min_number, max_number):
                   print(error_message)
                   command = input(input_message)
 
-def smash_data(filepath, shape, data_object):
-      for i in range(1, 9):
+def smash_data(filepath, shape, class_size, data_object):
+      for i in range(1, class_size + 1):
         filepath = f"../data/file_{i}_training.npy"
         if os.path.exists(filepath) == False:
               return [], []
+        y_fill = np.empty(shape)
+        
+        if i == class_size:
+             y_fill.fill(0)
+        else:
+             y_fill.fill(i)
+        #print(y_fill)
         if i == 1:
               x = data_object.load_data(filepath)
-              y = np.ones(shape)
+              y = y_fill
         else:
-          if i > 1 and i < 8:
-              x = np.append(x, data_object.load_data(filepath))
-              y_to_fill = np.empty(shape)
-              y_to_fill.fill(i)
-              y = np.append(y, y_to_fill)
-          else:
-                y = np.append(y, np.zeros(shape))
+          x = np.append(x, data_object.load_data(filepath), axis=0)
+          y = np.append(y, np.zeros(shape), axis=0)
+        #print(np.shape(x), np.shape(y))
                 
       return x, y
         
@@ -192,7 +197,6 @@ def main():
       training_size = 0
       testing_size = 0
       filepath_training = ""
-      data_object.frame_counter = 0
       if command == 0:
             break
       if command > 0 and command < 9:
@@ -202,7 +206,7 @@ def main():
                 #augmentation_scale = 600 // 25
                 training_size = 25
                 testing_size = 5
-
+                data_object.frame_counter = 0
                 camera_object = Camera()
                 #print(loop)
                 with hand_landmark_object.HandLandmarker.create_from_options(hand_landmark_object.options) as landmarker:
@@ -214,30 +218,31 @@ def main():
                         pointInfo = (0, 255, 255), 5, 5, 0
                         hand_landmark_object.draw_lines(lineInfo, pointInfo)
                         result_3D = hand_landmark_object.process_results()
+                        if hand_landmark_object.hand:
              
-                        if data_object.frame_counter < training_size:
+                         if data_object.frame_counter < training_size:
                             if cv2.waitKey(1) == ord("a"):
                                 data_object.create_data(result_3D)
                                 print("Training:", data_object.frame_counter)
 
-                        elif data_object.frame_counter == training_size:
+                         elif data_object.frame_counter == training_size:
                             print("Uploaded:", data_object.upload_data(filepath_training))
                             data_object.frame_counter += 1
                             print("Uploading:", data_object.frame_counter)
                             #print("Training collection...")
 
-                        elif data_object.frame_counter - training_size < (testing_size + 1):
+                         elif data_object.frame_counter - training_size < (testing_size + 1):
                             if cv2.waitKey(1) == ord("a"):
                                 data_object.create_data(result_3D)
                                 print("Testing:", data_object.frame_counter)
 
-                        elif data_object.frame_counter == (training_size + testing_size + 1):
+                         elif data_object.frame_counter == (training_size + testing_size + 1):
                             print("Uploaded:", data_object.upload_data(filepath_testing))
                             data_object.frame_counter += 1
                             print("Uploading:", data_object.frame_counter)
                             #print("Testing collection...")
 
-                        elif data_object.frame_counter == (training_size + testing_size + 2) and os.path.exists(filepath_training) and os.path.exists(filepath_testing):
+                         elif data_object.frame_counter == (training_size + testing_size + 2) and os.path.exists(filepath_training) and os.path.exists(filepath_testing):
                             #augment training data
                             data_object.load_data(filepath_training)
                             print("Augmented: ", data_object.augmentation(15, 0.1, 0.9, 1.1, 0.003, (600 // 25)))
@@ -262,28 +267,31 @@ def main():
                 print("Already done !")
         
       elif command == 9:
-            X_training, Y_training = smash_data(f"../data/file_{command}_training.npy", (600, ), data_object)
+            X_training, Y_training = smash_data(f"../data/file_{command}_training.npy", (600,), 8, data_object)
             if np.shape(X_training) != (0, ):
                   classifier_3D = Classifier(False)
                   classifier_3D.get_data(X_training, Y_training)
-                  classifier_3D.get_mlp(None)
+                  classifier_3D.get_mlp(None,size=(63, 64, 8))
                   classifier_3D.mlp.upload_network(MODEL_FILE)
 
       elif command == 10:
-            X_test, Y_test = smash_data(f"../data/file_{command}_test.npy", (5, ), data_object)
+            X_test, Y_test = smash_data(f"../data/file_{command}_test.npy", (5,), 8, data_object)
+            classifier_3D = Classifier(True)
+            model = mlp.download_network(MODEL_FILE)
+            classifier_3D.get_mlp(model, size=(63, 64, 8), name="Model 3D")
             if np.shape(X_test) != (0, ):
-                accuracy, successes, false_positives = classifier_3D.mlp.test(X_test, Y_test, len(X_test))
+                accuracy, successes, false_positives = classifier_3D.mlp.test(np.reshape(X_test, (4800, 63, 1)), Y_test)
                 print("Model accuracy: ", accuracy)
                 print("Model successes: ", successes)
                 print("Model false_positives: ", false_positives)
                 data = {
                       "accuracy": accuracy,
-                      "success": successes,
-                      "false": false_positives
+                      "success": successes.tolist(),
+                      "false": false_positives.tolist()
                 }
 
                 with open(TESTING_FILE, "w") as file:
-                      json.dump(data)
+                      json.dump(data, file)
 
 if __name__ == "__main__":
     main()

@@ -22,7 +22,7 @@ class NeuralNetwork:
      a = X
      self.a = [a]
      for i in range(len(self.weights)):
-         
+         #print(np.shape(a))
          z = np.dot(self.weights[i], a) + self.biases[i]
          self.z.append(z)
          if i == len(self.weights) - 1:
@@ -124,15 +124,17 @@ class NeuralNetwork:
     def test(self, X, Y):
         successes = np.zeros((self.sizes[-1], ))
         false_positives = np.zeros((self.sizes[-1], ))
-        size = np.shape(X)[0]
+        size = np.shape(Y)[0]
         for i in range(size):
             x = X[i]
-            x = np.reshape(x, self.sizes[0])
+            x = np.reshape(x, (self.sizes[0], 1))
             raw_output = self.forward_propagation(x)
             prediction = np.argmax(raw_output)
-            if(prediction == Y[i]):
-                successes[Y[i]] += 1
+            y_true = int(Y[i])
+            if(prediction == y_true):
+                successes[y_true] += 1
             else:
+                #print(raw_output.shape)
                 false_positives[prediction] += 1
         
         true_positive = sum(successes)
@@ -187,7 +189,7 @@ def download_network(filepath):
     with open(filepath, "r") as file:
         model = json.load(file)
 
-    network = NeuralNetwork(model["sizes"])
+    network = NeuralNetwork(model["sizes"], name="NN")
     network.weights = [np.array(w) for w in model["weights"]]
     network.biases = [np.array(b) for b in model["biases"]]
 

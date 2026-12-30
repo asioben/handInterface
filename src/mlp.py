@@ -120,18 +120,25 @@ class NeuralNetwork:
 
         print(f"Model {self.name} upload")
     
-    def test(self, X, y, size):
-        success = 0
+    #return accuracy, successses, false_positives
+    def test(self, X, Y):
+        successes = np.zeros((self.sizes[-1], ))
+        false_positives = np.zeros((self.sizes[-1], ))
+        size = np.shape(X)[0]
         for i in range(size):
             x = X[i]
             x = np.reshape(x, self.sizes[0])
-            output = np.argmax(self.forward_propagation(x))
-            if(output == y[i]):
-                success += 1
-
-        accuracy = (success/size) * 100
-        #precision = (success / ())
-        return accuracy
+            raw_output = self.forward_propagation(x)
+            prediction = np.argmax(raw_output)
+            if(prediction == Y[i]):
+                successes[Y[i]] += 1
+            else:
+                false_positives[prediction] += 1
+        
+        true_positive = sum(successes)
+        accuracy = (true_positive / size) * 100
+        #precision = (true_positive / (true_positive + ))
+        return accuracy, successes, false_positives
         #print()
 
 

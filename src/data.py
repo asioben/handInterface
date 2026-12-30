@@ -5,6 +5,7 @@ from hand_landmark import HandLandmark
 import os
 import pyautogui
 from model import Classifier
+import json
 
 def rotation_augmentation(data, max_angle):
           points = data.copy()
@@ -171,6 +172,7 @@ def smash_data(filepath, shape, data_object):
 
 #constantes
 MODEL_FILE = "../model/3D_model.json"
+TESTING_FILE = "../data/test_results.json"
 
 def main():
     hand_landmark_object = HandLandmark()
@@ -196,7 +198,7 @@ def main():
             filepath_training = f"../data/file_{command}_training.npy"
             filepath_testing = f"../data/file_{command}_testing.npy"
             if os.path.exists(filepath_training) == False:
-                augmentation_scale = 600 // 25
+                #augmentation_scale = 600 // 25
                 training_size = 2
                 testing_size = 5
 
@@ -225,8 +227,13 @@ def main():
                             data_object.frame_counter += 1
                             print("Testing collection...")
                         elif data_object.frame_counter == (training_size + testing_size + 2) and os.path.exists(filepath_training) and os.path.exists(filepath_testing):
+                            #augment training data
                             data_object.load_data(filepath_training)
-                            data_object.augmentation(15, 0.1, 0.9, 1.1, 0.003, augmentation_scale)
+                            data_object.augmentation(15, 0.1, 0.9, 1.1, 0.003, (600 // 25))
+                            data_object.upload_data(filepath_training)
+                            #augment testing data
+                            data_object.load_data(filepath_training)
+                            data_object.augmentation(16, 0.15, 0.85, 1.05, 0.0025, (25 // 5))
                             data_object.upload_data(filepath_training)
                             data_object.frame_counter += 1000
                             print("Augmentation...")
@@ -250,7 +257,18 @@ def main():
       elif command == 10:
             X_test, Y_test = smash_data(f"../data/file_{command}_test.npy", (5, ), data_object)
             if np.shape(X_test) != (0, ):
-                classifier_3D.mlp.test(X_test, Y_test, len(X_test))
+                accuracy, successes, false_positives = classifier_3D.mlp.test(X_test, Y_test, len(X_test))
+                print("Model accuracy: ", accuracy)
+                print("Model successes: ", successes)
+                print("Model false_positives: ", false_positives)
+                data = {
+                      "accuracy": accuracy,
+                      "success": successes,
+                      "false": false_positives
+                }
+
+                with open(TESTING_FILE, "w") as file:
+                      json.dump(data)
 
 if __name__ == "__main__":
     main()

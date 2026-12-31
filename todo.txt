@@ -86,6 +86,14 @@ ____
 ---
 6.4.2.1 Test it against validation/test dataset
 6.4.2.1 Calculate its accuracy and precision
+---
+I think there is a problem with the data I used for its testing 
+because I get an accuracy of 12.5%, it always guess class 1
+So I thought he was malfunctioning (the thing is it reach almost 98.2% accuracy during its training)
+I test with live footage, directly on the field and it's working
+Its probably the data I used were just worng or maybe there is an another problem
+I need recall, precision data to make reajustement, recollect data and retrain it
+But the thing is I can just bo by simply looking how good it's in the field (like by vibe)
 
 
 7. Connect pyautogui

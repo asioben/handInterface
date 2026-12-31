@@ -127,10 +127,14 @@ class NeuralNetwork:
         size = np.shape(Y)[0]
         for i in range(size):
             x = X[i]
+            #print(x)
             x = np.reshape(x, (self.sizes[0], 1))
             raw_output = self.forward_propagation(x)
             prediction = np.argmax(raw_output)
             y_true = int(Y[i])
+            #print("Prediction: ", prediction)
+            #print("Label: ", y_true)
+            #print(i)
             if(prediction == y_true):
                 successes[y_true] += 1
             else:

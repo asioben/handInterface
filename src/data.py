@@ -160,18 +160,19 @@ def smash_data(filepath, shape, class_size, data_object):
               return [], []
         y_fill = np.empty(shape)
         
-        if i == class_size:
-             y_fill.fill(0)
-        else:
-             y_fill.fill(i)
         #print(y_fill)
         if i == 1:
               x = data_object.load_data(filepath)
+              y_fill.fill(i)
               y = y_fill
         else:
+          if i == class_size:
+               y_fill.fill(0)
+          else:
+               y_fill.fill(i)
           x = np.append(x, data_object.load_data(filepath), axis=0)
-          y = np.append(y, np.zeros(shape), axis=0)
-        #print(np.shape(x), np.shape(y))
+          y = np.append(y, y_fill)
+        #print(y, np.shape(y))
                 
       return x, y
         
@@ -271,11 +272,16 @@ def main():
             if np.shape(X_training) != (0, ):
                   classifier_3D = Classifier(False)
                   classifier_3D.get_data(X_training, Y_training)
-                  classifier_3D.get_mlp(None,size=(63, 64, 8))
+                  classifier_3D.get_mlp(None, size=(63, 64, 32, 8), epoch=16, learning_rate=0.05)
                   classifier_3D.mlp.upload_network(MODEL_FILE)
-
+                  
+      #need to investigate this
+      #it gives the model a total accuracy of 12.5%, maybe the data are wrong?
+      # model seems to work fine 
+      # it even perform at its best during the last epoch of his training
+      # an accuracy about 98.2%
       elif command == 10:
-            X_test, Y_test = smash_data(f"../data/file_{command}_test.npy", (5,), 8, data_object)
+            X_test, Y_test = smash_data(f"../data/file_{command}_test.npy", (25,), 8, data_object)
             classifier_3D = Classifier(True)
             model = mlp.download_network(MODEL_FILE)
             classifier_3D.get_mlp(model, size=(63, 64, 8), name="Model 3D")

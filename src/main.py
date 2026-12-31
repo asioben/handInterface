@@ -13,6 +13,7 @@ import mlp
 #constante
 DATA_3D = "../data/train_test.npy"
 OG_MODEL = "../model/og_3d_model.json"
+MODEL_FILE = "../model/3D_model.json"
 
 def main():
     
@@ -30,15 +31,7 @@ def main():
     camera_object = Camera()
     #data_object = Data()
     classifier_3D = Classifier(True)
-    classifier_3D.get_mlp(model=mlp.download_network(OG_MODEL), name="3D")
-    """
-    y_0 = np.ones((500, ))
-    y_1 = np.zeros((500, ))
-    y = np.append(y_0, y_1, axis=0)
-    print(y.shape)
-    """
-    Y = []
-    first_time = True
+    classifier_3D.get_mlp(model=mlp.download_network(MODEL_FILE), name="3D")
     with hand_landmark_object.HandLandmarker.create_from_options(hand_landmark_object.options) as landmarker:
         while True:
             frame = camera_object.get_frame()
@@ -48,34 +41,12 @@ def main():
             lineInfo = (255, 255, 255), 5, 0
             pointInfo = (0, 255, 0), 5, 5, 0
             hand_landmark_object.draw_lines(lineInfo, pointInfo)
-            result_3D = hand_landmark_object.process_results(0)
-          
-            """
-            if cv2.waitKey(1) & 0xFF == ord("w"):
-                X = data_object.load_data(DATA_3D)
-                print(X)
-            
-
-            if data_object.file_modified and cv2.waitKey(1) & 0xFF == ord("e"):
-                data_object.augmentation(15, 0.1, 0.9, 1.1, 0.003)
-                data_object.file_modified = False
-                data_object.first_time = True
-            
-            if cv2.waitKey(1) & 0xFF == ord("r") and first_time:
-                classifier_3D.get_data(X, Y)
-                #classifier_2D.get_data(x_1, y)
-
-                classifier_3D.get_mlp(None, 0.01, 50, 10, (63, 64, 2), "3D")
-                #classifier_2D.get_mlp(None, 0.01, 50, 10, (42, 64, 2), "2D")
-
-                classifier_3D.mlp.upload_network(OG_MODEL)
-
-                first_time = False
-
-            """
+            result_3D = hand_landmark_object.process_results()
 
             if hand_landmark_object.hand and classifier_3D.trained:
-                classifier_3D.get_prediction(result_3D.reshape((63, 1)))
+                raw_output, prediction = classifier_3D.get_prediction(result_3D.reshape((63, 1)))
+                print(raw_output)
+                print(prediction)
                 #classifier_2D.get_prediction(result_2D.reshape((42, 1)))
                 
 

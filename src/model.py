@@ -21,4 +21,5 @@ class Classifier():
     def get_prediction(self, data):
         output = self.mlp.forward_propagation(data)
         class_ = np.argmax(output)
-        print(class_, self.mlp.name)
+        #print(output, class_, self.mlp.name)
+        return output, class_

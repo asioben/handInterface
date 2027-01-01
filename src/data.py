@@ -59,12 +59,11 @@ class Data():
         self.X = []
         self.Y = []
         self.first_time = True
-        #self.file_modified = True
     
     def load_data(self, filepath):
           with open(filepath, "rb") as file:
                       self.X = np.load(file)
-          #print(self.frame_counter, self.X_0.shape, self.X_1.shape)
+         
           return self.X
     
     def upload_data(self, filepath):
@@ -80,19 +79,6 @@ class Data():
           
           self.frame_counter += 1
           self.X.append(result_3D)
-          #return self.frame_counter
-
-          """
-          elif cv2.waitKey(1
-          ) == ord("z") and self.first_time:
-                self.upload_data(filepath)
-
-                self.X = []
-                self.first_time = False
-                #self.file_modified = True
-          """
-
-          #return self.X_0, self.X_1
 
     
     def augmentation(self, angle, translation, min_scale, max_scale, sigma, augmentation_scale):
@@ -274,7 +260,7 @@ def main():
                   classifier_3D.get_data(X_training, Y_training)
                   classifier_3D.get_mlp(None, size=(63, 64, 32, 8), epoch=16, learning_rate=0.05)
                   classifier_3D.mlp.upload_network(MODEL_FILE)
-                  
+
       #need to investigate this
       #it gives the model a total accuracy of 12.5%, maybe the data are wrong?
       # model seems to work fine 

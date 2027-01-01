@@ -43,6 +43,8 @@ def main():
     frame_counter = 0
     """
     before_movement = 0
+    previous_class = 0
+    command = True
     with hand_landmark_object.HandLandmarker.create_from_options(hand_landmark_object.options) as landmarker:  
         while True:
             """
@@ -70,22 +72,23 @@ def main():
                 reference_movement = hand_landmark_object.landmarks[8][0], hand_landmark_object.landmarks[8][1] 
                 reference_movement = np.array(reference_movement)
                 #print(reference_movement)
-                raw_output, prediction = classifier_3D.get_prediction(result_3D.reshape((63, 1)))
+                _, prediction = classifier_3D.get_prediction(result_3D.reshape((63, 1)))
                 #print(raw_output)
-                #print(prediction)
+                print(prediction)
                 relative_movement = reference_movement - before_movement
                 before_movement = reference_movement
                 relative_movement[0] *= SCREEN_WIDTH
                 relative_movement[1] *= SCREEN_HEIGHT
-                print(relative_movement)
+                #print(relative_movement)
                 #relative_movement += 1
-                control.control(prediction, None, np.ceil(relative_movement))
+                command = control.control(prediction, previous_class, np.ceil(relative_movement))
+                previous_class = prediction
                 #classifier_2D.get_prediction(result_2D.reshape((42, 1)))
                 
 
             cv2.imshow("Hand Interface", frame)
             #pyautogui.write("q")
-            if cv2.waitKey(1) == ord('q'):
+            if cv2.waitKey(1) == ord('q') or command == False:
                break
 
     camera_object.destroy()

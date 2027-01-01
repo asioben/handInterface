@@ -1,4 +1,4 @@
-#import pyautogui
+import pyautogui
 from camera import Camera
 import cv2
 from hand_landmark import HandLandmark
@@ -6,14 +6,18 @@ from hand_landmark import HandLandmark
 #import time 
 #from data import Data
 #import data
-#import numpy as np
+import numpy as np
 from model import Classifier
 import mlp
+import control
+#import math
 
 #constante
 DATA_3D = "../data/train_test.npy"
 OG_MODEL = "../model/og_3d_model.json"
 MODEL_FILE = "../model/3D_model.json"
+SCREEN_WIDTH = pyautogui.size().width
+SCREEN_HEIGHT = pyautogui.size().height
 
 def main():
     
@@ -32,9 +36,27 @@ def main():
     #data_object = Data()
     classifier_3D = Classifier(True)
     classifier_3D.get_mlp(model=mlp.download_network(MODEL_FILE), name="3D")
-    with hand_landmark_object.HandLandmarker.create_from_options(hand_landmark_object.options) as landmarker:
+    relative_movement = 0
+    """
+    before = time.time()
+    frame_second = 0
+    frame_counter = 0
+    """
+    before_movement = 0
+    with hand_landmark_object.HandLandmarker.create_from_options(hand_landmark_object.options) as landmarker:  
         while True:
+            """
+            after = time.time()
+            frame_counter += 1
+            diff = after - before
+            if diff >= 0.001:
+                frame_second = frame_counter
+                frame_counter = 0
+            print(frame_second, after, before, diff)
+           
+            """
             frame = camera_object.get_frame()
+            #print(int(camera_object.capture.get(cv2.CAP_PROP_FPS)))
             hand_landmark_object.get_results(landmarker, frame)
             # for the info variables, we have color, thickness and type
             #for the point one we have radius
@@ -43,10 +65,21 @@ def main():
             hand_landmark_object.draw_lines(lineInfo, pointInfo)
             result_3D = hand_landmark_object.process_results()
 
+            
             if hand_landmark_object.hand and classifier_3D.trained:
+                reference_movement = hand_landmark_object.landmarks[8][0], hand_landmark_object.landmarks[8][1] 
+                reference_movement = np.array(reference_movement)
+                #print(reference_movement)
                 raw_output, prediction = classifier_3D.get_prediction(result_3D.reshape((63, 1)))
-                print(raw_output)
-                print(prediction)
+                #print(raw_output)
+                #print(prediction)
+                relative_movement = reference_movement - before_movement
+                before_movement = reference_movement
+                relative_movement[0] *= SCREEN_WIDTH
+                relative_movement[1] *= SCREEN_HEIGHT
+                print(relative_movement)
+                #relative_movement += 1
+                control.control(prediction, None, np.ceil(relative_movement))
                 #classifier_2D.get_prediction(result_2D.reshape((42, 1)))
                 
 

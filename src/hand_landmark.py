@@ -72,7 +72,6 @@ class HandLandmark():
           if len(self.landmarks) == 0:
                   return None
           #step 1
-          
           landmarks = np.array(self.landmarks) 
           #step 2
           landmarks -= landmarks[0]

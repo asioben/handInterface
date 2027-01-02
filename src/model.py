@@ -1,6 +1,8 @@
 import mlp
 import numpy as np
 
+#self explanatory...
+
 class Classifier():
     def __init__(self, trained):
         self.trained = trained

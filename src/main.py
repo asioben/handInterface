@@ -21,16 +21,6 @@ SCREEN_HEIGHT = pyautogui.size().height
 
 def main():
     
-    #pyautogui.moveTo(1000, 500, duration=1)
-    #pyautogui.click()
-    #pyautogui.dragTo(500, 700, duration=1, button="left")
-    #pyautogui.rightClick(x=800, y=500)
-    #pyautogui.click(850, 700, duration=5)
-    #pyautogui.hotkey("command", "+")
-    #pyautogui.hotkey("command", "0")
-    #pyautogui.scroll(-1)
-    #pyautogui.write("Hello", interval=0.5)
-    
     hand_landmark_object = HandLandmark()
     camera_object = Camera()
     #data_object = Data()
@@ -58,7 +48,7 @@ def main():
                 reference_movement = hand_landmark_object.landmarks[8][0], hand_landmark_object.landmarks[8][1] 
                 reference_movement = np.array(reference_movement)
                 #print(reference_movement)
-                raw_output, prediction = classifier_3D.get_prediction(result_3D.reshape((63, 1)))
+                _, prediction = classifier_3D.get_prediction(result_3D.reshape((63, 1)))
                 #print(raw_output)
                 print(prediction)
                 relative_movement = reference_movement - before_movement

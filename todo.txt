@@ -108,3 +108,31 @@ But the thing is I can just bo by simply looking how good it's in the field (lik
 - hotkey("command", "-") zoom info
 7.1.5 scrolling: scroll(args) for y axis and hscroll(args) for x axis
 the args are for direction
+
+ EVERYTHING UP THERE IS DONE !!!!!!!!
+
+ OK so let's start...
+ I trained a MLP with size (63, 64, 32, 8) to 4800 data of gestures. 
+ It reached about 98.2 % of accuracy, but it's accuracy during tsting is 12.5 %
+ I still don't know the reason to that, so thanks to that 
+ I don't have data to judge precisely how good he is (precision, recall, f1 score, confusion matrix, etc)
+ But it worked good enough (needs amelioration) on the field
+ 
+ But I have some problems with some gestures (Judged by vide :\ ):
+
+ - Frst, the gesture for right click (classe 3) look too much like the gesture
+  for the left click, drag or zooming (classe 2) and the one which moves the cursor (classe 1)
+  So I need to change this gesture, it needs to be a new gesture
+
+ - Second, I need to give way more data for like when you're about to do the gesture so
+  it can recognize as such and from more angle (because classe 4 and 0, two fings together and two fingers ups
+  are oftenly mixed up :/)
+
+ - Third, I need to train for both hands. It's only good with the right hand,
+  in fact I only collected data for this hand.For training, I collected 25 data for each gesture
+  and augmented them to 600 data. I also collected 5 data and augmented to 25 to test them.
+  I tried to make the data hard to "guess" for the model, but he was very awful with them (if we Follow
+  what the number tell me).
+
+So, for next all I have to do is just train a new model, maybe improve a bit the code for the control
+but I don't have too much to do, so let's just get done.

@@ -1,5 +1,7 @@
 import cv2
 
+#self explanatory...
+
 class Camera():
     def __init__(self):
         self.capture = cv2.VideoCapture(0)

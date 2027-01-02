@@ -171,8 +171,6 @@ def main():
     hand_landmark_object = HandLandmark()
     
     data_object = Data()
-    #classifier_3D = Classifier(True)
-    #classifier_3D.get_mlp(model=mlp.download_network(OG_MODEL), name="3D")
     while True:
       X_training = []
       Y_training = []

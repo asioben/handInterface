@@ -267,7 +267,9 @@ def main():
       # it even perform at its best during the last epoch of his training
       # an accuracy about 98.2%
       elif command == 10:
-            X_test, Y_test = smash_data(f"../data/file_{command}_test.npy", (25,), 8, data_object)
+            X_test, Y_test = smash_data(f"../data/file_{command}_testing.npy", (25,), 8, data_object)
+            print(X_test)
+            
             classifier_3D = Classifier(True)
             model = mlp.download_network(MODEL_FILE)
             classifier_3D.get_mlp(model, size=(63, 64, 8), name="Model 3D")

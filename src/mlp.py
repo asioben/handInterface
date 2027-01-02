@@ -130,6 +130,7 @@ class NeuralNetwork:
             #print(x)
             x = np.reshape(x, (self.sizes[0], 1))
             raw_output = self.forward_propagation(x)
+            #print(raw_output)
             prediction = np.argmax(raw_output)
             y_true = int(Y[i])
             #print("Prediction: ", prediction)

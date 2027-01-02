@@ -37,26 +37,12 @@ def main():
     classifier_3D = Classifier(True)
     classifier_3D.get_mlp(model=mlp.download_network(MODEL_FILE), name="3D")
     relative_movement = 0
-    """
-    before = time.time()
-    frame_second = 0
-    frame_counter = 0
-    """
     before_movement = 0
     previous_class = 0
     command = True
+    direction = 0
     with hand_landmark_object.HandLandmarker.create_from_options(hand_landmark_object.options) as landmarker:  
         while True:
-            """
-            after = time.time()
-            frame_counter += 1
-            diff = after - before
-            if diff >= 0.001:
-                frame_second = frame_counter
-                frame_counter = 0
-            print(frame_second, after, before, diff)
-           
-            """
             frame = camera_object.get_frame()
             #print(int(camera_object.capture.get(cv2.CAP_PROP_FPS)))
             hand_landmark_object.get_results(landmarker, frame)
@@ -72,17 +58,27 @@ def main():
                 reference_movement = hand_landmark_object.landmarks[8][0], hand_landmark_object.landmarks[8][1] 
                 reference_movement = np.array(reference_movement)
                 #print(reference_movement)
-                _, prediction = classifier_3D.get_prediction(result_3D.reshape((63, 1)))
+                raw_output, prediction = classifier_3D.get_prediction(result_3D.reshape((63, 1)))
                 #print(raw_output)
                 print(prediction)
                 relative_movement = reference_movement - before_movement
                 before_movement = reference_movement
                 relative_movement[0] *= SCREEN_WIDTH
                 relative_movement[1] *= SCREEN_HEIGHT
-                #print(relative_movement)
+                print(relative_movement)
                 #relative_movement += 1
-                command = control.control(prediction, previous_class, np.ceil(relative_movement))
-                previous_class = prediction
+                command = control.control(prediction, previous_class, np.ceil(relative_movement), direction)
+                if prediction == 7:
+                    previous_class = previous_class
+                elif prediction == 4:
+                    if relative_movement[1] < -100 and direction == 0:
+                        direction = -1
+                    elif relative_movement[1] > 100 and direction == 0:
+                        direction = 1
+                elif prediction == 6:
+                    direction = 0
+                else:
+                    previous_class = prediction
                 #classifier_2D.get_prediction(result_2D.reshape((42, 1)))
                 
 
